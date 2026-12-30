@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/characters/fighter/p2_palette.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/enabled = true
+shader_parameter/hue_shift = 0.42
+shader_parameter/saturation_mult = 1.05
+shader_parameter/value_mult = 1.0
