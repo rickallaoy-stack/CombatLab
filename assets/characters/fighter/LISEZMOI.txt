@@ -1,0 +1,11 @@
+Installation (Godot 4)
+1. Copiez le dossier "fighter" à la racine du projet (res://fighter/).
+2. Ajoutez un nœud AnimatedSprite2D et glissez fighter_frames.tres dans "Sprite Frames".
+3. CanvasItem > Texture > Filter : Nearest.
+4. Code : $AnimatedSprite2D.play("run")   # flip_h = true pour regarder à gauche
+
+Taille d'une case : 110 x 102 px. Pieds à 98 px du haut.
+Pour poser les pieds à l'origine du nœud : offset = Vector2(0, -47)
+(projectile et impact sont centrés : remettez offset à zéro pour eux)
+
+Animations : idle, walk, run, jump, combo, charge, special, projectile, impact, guard, hit, knockdown, getup
