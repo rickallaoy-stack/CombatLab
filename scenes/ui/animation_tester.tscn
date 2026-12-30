@@ -1,0 +1,203 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/animation_tester.gd" id="1_tester"]
+[ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/fighter/fighter_frames.tres" id="3_frames"]
+[ext_resource type="Material" path="res://assets/characters/fighter/p2_palette_material.tres" id="4_p2_mat"]
+[ext_resource type="PackedScene" path="res://assets/effects/dust_puff.tscn" id="5_dust"]
+[ext_resource type="PackedScene" path="res://assets/effects/hit_spark.tscn" id="6_hit"]
+[ext_resource type="PackedScene" path="res://assets/effects/block_spark.tscn" id="7_block"]
+[ext_resource type="PackedScene" path="res://assets/effects/ki_projectile_vfx.tscn" id="8_ki"]
+[ext_resource type="PackedScene" path="res://assets/effects/floating_damage.tscn" id="9_dmg"]
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0, 0, 0, 0.45, 0, 0, 0, 0.25, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+width = 64
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.07, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.38, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+
+[node name="AnimationTester" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tester")
+p2_palette_material = ExtResource("4_p2_mat")
+dust_vfx_scene = ExtResource("5_dust")
+hit_vfx_scene = ExtResource("6_hit")
+block_vfx_scene = ExtResource("7_block")
+ki_vfx_scene = ExtResource("8_ki")
+floating_damage_scene = ExtResource("9_dmg")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StagePreview" type="Node2D" parent="."]
+position = Vector2(400, 540)
+
+[node name="Shadow" type="Sprite2D" parent="StagePreview"]
+scale = Vector2(2, 2)
+texture = SubResource("GradientTexture2D_shadow")
+
+[node name="PreviewSprite" type="AnimatedSprite2D" parent="StagePreview"]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -47)
+
+[node name="VfxAnchor" type="Node2D" parent="StagePreview"]
+unique_name_in_owner = true
+
+[node name="TopInfo" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 760.0
+offset_bottom = 74.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="InfoLabel" type="Label" parent="TopInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Anim : idle | ← / → pour changer, Espace pour rejouer"
+
+[node name="SidePanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="SidePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SidePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "TESTEUR ANIMATIONS & VFX (F6)"
+horizontal_alignment = 1
+
+[node name="ControlsRow" type="HBoxContainer" parent="SidePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FlipButton" type="Button" parent="SidePanel/VBox/ControlsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Flip H"
+
+[node name="PaletteButton" type="Button" parent="SidePanel/VBox/ControlsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Palette P1/P2"
+
+[node name="SpeedRow" type="HBoxContainer" parent="SidePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlowerButton" type="Button" parent="SidePanel/VBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "  -  "
+
+[node name="SpeedLabel" type="Label" parent="SidePanel/VBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Vitesse : 1.00x"
+horizontal_alignment = 1
+
+[node name="FasterButton" type="Button" parent="SidePanel/VBox/SpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "  +  "
+
+[node name="VfxRow" type="HBoxContainer" parent="SidePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HitVfxButton" type="Button" parent="SidePanel/VBox/VfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hit"
+
+[node name="BlockVfxButton" type="Button" parent="SidePanel/VBox/VfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Block"
+
+[node name="DustVfxButton" type="Button" parent="SidePanel/VBox/VfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Dust"
+
+[node name="KiVfxButton" type="Button" parent="SidePanel/VBox/VfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ki"
+
+[node name="Scroll" type="ScrollContainer" parent="SidePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AnimButtonsGrid" type="GridContainer" parent="SidePanel/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
