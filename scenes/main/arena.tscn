@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://assets/environments/arena_ambience.gd" id="3_ambience"]
 [ext_resource type="Script" path="res://assets/environments/arena_stage.gd" id="4_stage"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_street_night.png" id="5_street_bg"]
-[ext_resource type="AudioStream" path="res://assets/music/dojo_battle.wav" id="6_battle_music"]
+[ext_resource type="AudioStream" path="res://assets/music/before_the_final_strike.mp3" id="6_battle_music"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -181,7 +181,7 @@ color_ramp = SubResource("Gradient_sakura")
 
 [node name="BattleMusic" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_battle_music")
-volume_db = -10.0
+volume_db = -6.0
 autoplay = true
 script = SubResource("GDScript_loop_music")
 
