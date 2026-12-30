@@ -1,0 +1,56 @@
+class_name VictoryScreen
+extends Control
+
+signal rematch_requested()
+signal main_menu_requested()
+
+@export_file("*.tscn") var main_menu_scene_path: String = "res://scenes/ui/main_menu.tscn"
+@export var p2_palette_material: ShaderMaterial
+
+@onready var winner_label: Label = %WinnerLabel
+@onready var winner_portrait: TextureRect = %WinnerPortrait
+@onready var panel: PanelContainer = %VictoryPanel
+@onready var click_sfx: AudioStreamPlayer = %ClickSfx
+
+
+func _ready() -> void:
+	visible = false
+	(%RematchButton as Button).pressed.connect(_on_rematch_pressed)
+	(%MenuButton as Button).pressed.connect(_on_menu_pressed)
+
+
+func show_winner(winner_id: int) -> void:
+	visible = true
+	if winner_id == 2:
+		winner_label.text = "JOUEUR 2 GAGNE !"
+		winner_portrait.material = p2_palette_material
+		winner_portrait.flip_h = true
+	else:
+		winner_label.text = "JOUEUR 1 GAGNE !"
+		winner_portrait.material = null
+		winner_portrait.flip_h = false
+
+	panel.scale = Vector2(0.85, 0.85)
+	modulate = Color(1.0, 1.0, 1.0, 0.0)
+	var tween: Tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate:a", 1.0, 0.28)
+	tween.tween_property(panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _play_click() -> void:
+	if click_sfx.stream != null:
+		click_sfx.play()
+
+
+func _on_rematch_pressed() -> void:
+	_play_click()
+	rematch_requested.emit()
+	if rematch_requested.get_connections().is_empty():
+		get_tree().reload_current_scene()
+
+
+func _on_menu_pressed() -> void:
+	_play_click()
+	main_menu_requested.emit()
+	if main_menu_requested.get_connections().is_empty() and ResourceLoader.exists(main_menu_scene_path):
+		get_tree().change_scene_to_file(main_menu_scene_path)

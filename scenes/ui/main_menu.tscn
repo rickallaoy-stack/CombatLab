@@ -1,0 +1,316 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ui_click.wav" id="3_click"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 64
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 10
+outline_color = Color(0.18, 0.05, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_subtitle"]
+font_size = 18
+font_color = Color(0.95, 0.84, 0.78, 0.9)
+outline_size = 4
+outline_color = Color(0.1, 0.06, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.15, 0.11, 0.2, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.76, 0.22, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.1, 0.08, 0.16, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.78, 0.38, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_panel_title"]
+font_size = 24
+font_color = Color(1, 0.86, 0.44, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_body"]
+font_size = 16
+font_color = Color(0.92, 0.92, 0.96, 1)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.1, 0.56)
+
+[node name="CenterLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -240.0
+offset_right = 280.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Header" type="VBoxContainer" parent="CenterLayout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="CenterLayout/Header"]
+layout_mode = 2
+text = "COMBAT LAB"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterLayout/Header"]
+layout_mode = 2
+text = "ARÈNE 2.5D — DUEL MARTIAL 1v1"
+label_settings = SubResource("LabelSettings_subtitle")
+horizontal_alignment = 1
+
+[node name="MainButtons" type="VBoxContainer" parent="CenterLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+
+[node name="PlayLocalButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "COMBAT LOCAL (1v1)"
+
+[node name="LanButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "MULTIJOUEUR LAN"
+
+[node name="ControlsButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "COMMANDES AZERTY"
+
+[node name="QuitButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "QUITTER"
+
+[node name="LanPanel" type="PanelContainer" parent="CenterLayout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="LanVBox" type="VBoxContainer" parent="CenterLayout/LanPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LanTitle" type="Label" parent="CenterLayout/LanPanel/LanVBox"]
+layout_mode = 2
+text = "MULTIJOUEUR LAN (ENet)"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="IpRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox/IpRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Adresse IP"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="IpInput" type="LineEdit" parent="CenterLayout/LanPanel/LanVBox/IpRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "192.168.1.10"
+
+[node name="PortRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox/PortRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Port"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="PortInput" type="LineEdit" parent="CenterLayout/LanPanel/LanVBox/PortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "7777"
+
+[node name="ActionRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HostButton" type="Button" parent="CenterLayout/LanPanel/LanVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "HÉBERGER"
+
+[node name="JoinButton" type="Button" parent="CenterLayout/LanPanel/LanVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "REJOINDRE"
+
+[node name="StatusLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_body")
+horizontal_alignment = 1
+
+[node name="LanBackButton" type="Button" parent="CenterLayout/LanPanel/LanVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETOUR"
+
+[node name="ControlsPanel" type="PanelContainer" parent="CenterLayout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ControlsVBox" type="VBoxContainer" parent="CenterLayout/ControlsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsTitle" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+text = "COMMANDES AZERTY"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="Grid" type="HBoxContainer" parent="CenterLayout/ControlsPanel/ControlsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="P1Info" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOUEUR 1
+Déplacement : Z / Q / S / D
+Saut : E
+Attaque (Combo x3) : F
+Défense : G
+Coup Spécial : H"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="P2Info" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOUEUR 2
+Déplacement : Flèches
+Saut : O
+Attaque (Combo x3) : K
+Défense : L
+Coup Spécial : M"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="ControlsBackButton" type="Button" parent="CenterLayout/ControlsPanel/ControlsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETOUR"
+
+[node name="ClickSfx" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("3_click")

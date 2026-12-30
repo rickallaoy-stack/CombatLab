@@ -1,0 +1,165 @@
+class_name CombatHUD
+extends Control
+
+signal round_timer_expired()
+
+@export var round_duration_seconds: int = 99
+@export var timer_running: bool = true
+
+@onready var p1_hp_bar: ProgressBar = %P1HpBar
+@onready var p1_hp_trail: ProgressBar = %P1HpTrail
+@onready var p1_mp_bar: ProgressBar = %P1MpBar
+@onready var p1_combo_label: Label = %P1ComboLabel
+
+@onready var p2_hp_bar: ProgressBar = %P2HpBar
+@onready var p2_hp_trail: ProgressBar = %P2HpTrail
+@onready var p2_mp_bar: ProgressBar = %P2MpBar
+@onready var p2_combo_label: Label = %P2ComboLabel
+
+@onready var timer_label: Label = %TimerLabel
+@onready var banner_label: Label = %BannerLabel
+
+var _time_left: float = 99.0
+var _p1_combo_count: int = 0
+var _p2_combo_count: int = 0
+var _p1_combo_timer: float = 0.0
+var _p2_combo_timer: float = 0.0
+var _p1_trail_tween: Tween
+var _p2_trail_tween: Tween
+
+
+func _ready() -> void:
+	_time_left = float(round_duration_seconds)
+	timer_label.text = str(round_duration_seconds)
+	p1_combo_label.visible = false
+	p2_combo_label.visible = false
+	banner_label.visible = false
+	_auto_bind_arena_players.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if timer_running and _time_left > 0.0:
+		_time_left = maxf(0.0, _time_left - delta)
+		timer_label.text = "%02d" % int(ceilf(_time_left))
+		if _time_left <= 0.0:
+			timer_running = false
+			round_timer_expired.emit()
+
+	if _p1_combo_timer > 0.0:
+		_p1_combo_timer -= delta
+		if _p1_combo_timer <= 0.0:
+			_p1_combo_count = 0
+			p1_combo_label.visible = false
+
+	if _p2_combo_timer > 0.0:
+		_p2_combo_timer -= delta
+		if _p2_combo_timer <= 0.0:
+			_p2_combo_count = 0
+			p2_combo_label.visible = false
+
+
+func bind_players(player_1: Node, player_2: Node) -> void:
+	if player_1 != null:
+		_connect_player_signals(player_1, 1)
+	if player_2 != null:
+		_connect_player_signals(player_2, 2)
+
+
+func _auto_bind_arena_players() -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var p1: Node = root.find_child("Player1", true, false)
+	var p2: Node = root.find_child("Player2", true, false)
+	if p1 != null or p2 != null:
+		bind_players(p1, p2)
+
+
+func _connect_player_signals(player: Node, slot: int) -> void:
+	if player.has_signal("health_changed"):
+		var cb_hp: Callable = _on_p1_health_changed if slot == 1 else _on_p2_health_changed
+		if not player.is_connected("health_changed", cb_hp):
+			player.connect("health_changed", cb_hp)
+	if player.has_signal("mana_changed"):
+		var cb_mp: Callable = _on_p1_mana_changed if slot == 1 else _on_p2_mana_changed
+		if not player.is_connected("mana_changed", cb_mp):
+			player.connect("mana_changed", cb_mp)
+	if player.has_signal("player_damaged"):
+		# Si P1 prend un coup, c'est le combo de P2 qui augmente (et inversement)
+		var cb_dmg: Callable = _on_p1_damaged if slot == 1 else _on_p2_damaged
+		if not player.is_connected("player_damaged", cb_dmg):
+			player.connect("player_damaged", cb_dmg)
+	if player.has_signal("player_knocked_out"):
+		if not player.is_connected("player_knocked_out", _on_player_knocked_out):
+			player.connect("player_knocked_out", _on_player_knocked_out)
+
+
+func show_banner(text: String, duration: float = 1.4) -> void:
+	banner_label.text = text
+	banner_label.visible = true
+	banner_label.scale = Vector2(1.4, 1.4)
+	banner_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	var tween: Tween = create_tween()
+	tween.tween_property(banner_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(duration)
+	tween.tween_property(banner_label, "modulate:a", 0.0, 0.25)
+	tween.tween_callback(func() -> void: banner_label.visible = false)
+
+
+func _on_p1_health_changed(current: int, maximum: int) -> void:
+	_update_hp_bars(p1_hp_bar, p1_hp_trail, current, maximum, true)
+
+
+func _on_p2_health_changed(current: int, maximum: int) -> void:
+	_update_hp_bars(p2_hp_bar, p2_hp_trail, current, maximum, false)
+
+
+func _update_hp_bars(bar: ProgressBar, trail: ProgressBar, current: int, maximum: int, is_p1: bool) -> void:
+	var safe_max: float = maxf(1.0, float(maximum))
+	var clamped: float = clampf(float(current), 0.0, safe_max)
+	bar.max_value = safe_max
+	trail.max_value = safe_max
+	bar.value = clamped
+	if is_p1:
+		if _p1_trail_tween != null:
+			_p1_trail_tween.kill()
+		_p1_trail_tween = create_tween()
+		_p1_trail_tween.tween_interval(0.18)
+		_p1_trail_tween.tween_property(trail, "value", clamped, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		if _p2_trail_tween != null:
+			_p2_trail_tween.kill()
+		_p2_trail_tween = create_tween()
+		_p2_trail_tween.tween_interval(0.18)
+		_p2_trail_tween.tween_property(trail, "value", clamped, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _on_p1_mana_changed(current: int, maximum: int) -> void:
+	p1_mp_bar.max_value = maxf(1.0, float(maximum))
+	p1_mp_bar.value = clampf(float(current), 0.0, p1_mp_bar.max_value)
+
+
+func _on_p2_mana_changed(current: int, maximum: int) -> void:
+	p2_mp_bar.max_value = maxf(1.0, float(maximum))
+	p2_mp_bar.value = clampf(float(current), 0.0, p2_mp_bar.max_value)
+
+
+func _on_p1_damaged(_amount: int) -> void:
+	_p2_combo_count += 1
+	_p2_combo_timer = 1.6
+	if _p2_combo_count >= 2:
+		p2_combo_label.text = "%d HITS!" % _p2_combo_count
+		p2_combo_label.visible = true
+
+
+func _on_p2_damaged(_amount: int) -> void:
+	_p1_combo_count += 1
+	_p1_combo_timer = 1.6
+	if _p1_combo_count >= 2:
+		p1_combo_label.text = "%d HITS!" % _p1_combo_count
+		p1_combo_label.visible = true
+
+
+func _on_player_knocked_out(_player_id: int) -> void:
+	timer_running = false
+	show_banner("K.O.!", 2.2)

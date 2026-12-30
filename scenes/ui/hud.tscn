@@ -1,0 +1,358 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/spritesheet.png" id="2_spritesheet"]
+[ext_resource type="Material" path="res://assets/characters/fighter/p2_palette_material.tres" id="3_p2_mat"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_p1"]
+bg_color = Color(0.11, 0.1, 0.16, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.32, 0.32, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_p2"]
+bg_color = Color(0.11, 0.1, 0.16, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.28, 0.68, 0.96, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_portrait"]
+atlas = ExtResource("2_spritesheet")
+region = Rect2(26, 16, 56, 52)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.07, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.86, 0.64, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_trail"]
+bg_color = Color(0.98, 0.82, 0.28, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_transparent"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_p1"]
+bg_color = Color(0.9, 0.22, 0.24, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_p2"]
+bg_color = Color(0.22, 0.72, 0.92, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mp_bg"]
+bg_color = Color(0.07, 0.08, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.62, 0.85, 0.8)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mp_fill"]
+bg_color = Color(0.24, 0.66, 1, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_box"]
+bg_color = Color(0.1, 0.08, 0.14, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font_size = 18
+font_color = Color(0.98, 0.95, 0.88, 1)
+outline_size = 4
+outline_color = Color(0.08, 0.06, 0.1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_timer"]
+font_size = 34
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 5
+outline_color = Color(0.12, 0.06, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_combo"]
+font_size = 28
+font_color = Color(1, 0.82, 0.24, 1)
+outline_size = 6
+outline_color = Color(0.25, 0.05, 0.06, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_banner"]
+font_size = 76
+font_color = Color(1, 0.88, 0.34, 1)
+outline_size = 12
+outline_color = Color(0.2, 0.05, 0.08, 1)
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 112.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+
+[node name="TopRow" type="HBoxContainer" parent="TopMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="P1Panel" type="HBoxContainer" parent="TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PortraitFrame" type="PanelContainer" parent="TopMargin/TopRow/P1Panel"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_p1")
+
+[node name="Portrait" type="TextureRect" parent="TopMargin/TopRow/P1Panel/PortraitFrame"]
+texture_filter = 1
+layout_mode = 2
+texture = SubResource("AtlasTexture_portrait")
+stretch_mode = 5
+
+[node name="Bars" type="VBoxContainer" parent="TopMargin/TopRow/P1Panel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="P1Name" type="Label" parent="TopMargin/TopRow/P1Panel/Bars"]
+layout_mode = 2
+text = "P1 — RYUJI"
+label_settings = SubResource("LabelSettings_name")
+
+[node name="HpStack" type="Control" parent="TopMargin/TopRow/P1Panel/Bars"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+
+[node name="P1HpTrail" type="ProgressBar" parent="TopMargin/TopRow/P1Panel/Bars/HpStack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_trail")
+value = 100.0
+show_percentage = false
+
+[node name="P1HpBar" type="ProgressBar" parent="TopMargin/TopRow/P1Panel/Bars/HpStack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_transparent")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_p1")
+value = 100.0
+show_percentage = false
+
+[node name="P1MpBar" type="ProgressBar" parent="TopMargin/TopRow/P1Panel/Bars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_mp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_mp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="TimerBox" type="PanelContainer" parent="TopMargin/TopRow"]
+custom_minimum_size = Vector2(86, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_timer_box")
+
+[node name="TimerLabel" type="Label" parent="TopMargin/TopRow/TimerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "99"
+label_settings = SubResource("LabelSettings_timer")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P2Panel" type="HBoxContainer" parent="TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Bars" type="VBoxContainer" parent="TopMargin/TopRow/P2Panel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="P2Name" type="Label" parent="TopMargin/TopRow/P2Panel/Bars"]
+layout_mode = 2
+text = "KENJI — P2"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 2
+
+[node name="HpStack" type="Control" parent="TopMargin/TopRow/P2Panel/Bars"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+
+[node name="P2HpTrail" type="ProgressBar" parent="TopMargin/TopRow/P2Panel/Bars/HpStack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_trail")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="P2HpBar" type="ProgressBar" parent="TopMargin/TopRow/P2Panel/Bars/HpStack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_transparent")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_p2")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="P2MpBar" type="ProgressBar" parent="TopMargin/TopRow/P2Panel/Bars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_mp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_mp_fill")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="PortraitFrame" type="PanelContainer" parent="TopMargin/TopRow/P2Panel"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_p2")
+
+[node name="Portrait" type="TextureRect" parent="TopMargin/TopRow/P2Panel/PortraitFrame"]
+texture_filter = 1
+material = ExtResource("3_p2_mat")
+layout_mode = 2
+texture = SubResource("AtlasTexture_portrait")
+stretch_mode = 5
+flip_h = true
+
+[node name="P1ComboLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42.0
+offset_top = 128.0
+offset_right = 240.0
+offset_bottom = 172.0
+text = "3 HITS!"
+label_settings = SubResource("LabelSettings_combo")
+
+[node name="P2ComboLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 128.0
+offset_right = -42.0
+offset_bottom = 172.0
+grow_horizontal = 0
+text = "3 HITS!"
+label_settings = SubResource("LabelSettings_combo")
+horizontal_alignment = 2
+
+[node name="BannerLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -60.0
+offset_right = 240.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(240, 60)
+text = "FIGHT!"
+label_settings = SubResource("LabelSettings_banner")
+horizontal_alignment = 1
+vertical_alignment = 1
