@@ -6,11 +6,15 @@ signal round_timer_expired()
 @export var round_duration_seconds: int = 99
 @export var timer_running: bool = true
 
+@onready var p1_name_label: Label = $TopMargin/TopRow/P1Panel/Bars/P1Name
+@onready var p1_portrait: TextureRect = $TopMargin/TopRow/P1Panel/PortraitFrame/Portrait
 @onready var p1_hp_bar: ProgressBar = %P1HpBar
 @onready var p1_hp_trail: ProgressBar = %P1HpTrail
 @onready var p1_mp_bar: ProgressBar = %P1MpBar
 @onready var p1_combo_label: Label = %P1ComboLabel
 
+@onready var p2_name_label: Label = $TopMargin/TopRow/P2Panel/Bars/P2Name
+@onready var p2_portrait: TextureRect = $TopMargin/TopRow/P2Panel/PortraitFrame/Portrait
 @onready var p2_hp_bar: ProgressBar = %P2HpBar
 @onready var p2_hp_trail: ProgressBar = %P2HpTrail
 @onready var p2_mp_bar: ProgressBar = %P2MpBar
@@ -34,7 +38,17 @@ func _ready() -> void:
 	p1_combo_label.visible = false
 	p2_combo_label.visible = false
 	banner_label.visible = false
+	_apply_roster_metadata()
 	_auto_bind_arena_players.call_deferred()
+
+
+func _apply_roster_metadata() -> void:
+	var p1_data: Dictionary = CharacterRoster.get_player_character(1)
+	var p2_data: Dictionary = CharacterRoster.get_player_character(2)
+	p1_name_label.text = "P1 — %s" % String(p1_data["name"])
+	p2_name_label.text = "%s — P2" % String(p2_data["name"])
+	p1_portrait.material = CharacterRoster.create_material_for(String(p1_data["id"]))
+	p2_portrait.material = CharacterRoster.create_material_for(String(p2_data["id"]))
 
 
 func _process(delta: float) -> void:

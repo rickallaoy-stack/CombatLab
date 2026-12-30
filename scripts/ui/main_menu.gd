@@ -6,7 +6,7 @@ signal lan_host_requested(port: int)
 signal lan_join_requested(ip: String, port: int)
 signal stage_changed(stage_id: String)
 
-@export_file("*.tscn") var game_scene_path: String = "res://scenes/main/main.tscn"
+@export_file("*.tscn") var game_scene_path: String = "res://scenes/ui/character_select.tscn"
 @export var default_port: int = 7777
 
 @onready var backdrop: TextureRect = $Backdrop

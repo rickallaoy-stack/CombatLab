@@ -21,14 +21,16 @@ func _ready() -> void:
 
 func show_winner(winner_id: int) -> void:
 	visible = true
+	var data: Dictionary = CharacterRoster.get_player_character(winner_id)
+	var char_name: String = String(data["name"])
 	if winner_id == 2:
-		winner_label.text = "JOUEUR 2 GAGNE !"
-		winner_portrait.material = p2_palette_material
+		winner_label.text = "JOUEUR 2 (%s) GAGNE !" % char_name
 		winner_portrait.flip_h = true
 	else:
-		winner_label.text = "JOUEUR 1 GAGNE !"
-		winner_portrait.material = null
+		winner_label.text = "JOUEUR 1 (%s) GAGNE !" % char_name
 		winner_portrait.flip_h = false
+	var mat: ShaderMaterial = CharacterRoster.create_material_for(String(data["id"]))
+	winner_portrait.material = mat if mat != null else (p2_palette_material if winner_id == 2 else null)
 
 	panel.scale = Vector2(0.85, 0.85)
 	modulate = Color(1.0, 1.0, 1.0, 0.0)

@@ -10,6 +10,7 @@ extends Node2D
 
 func _ready() -> void:
 	apply_stage(StageConfig.selected_stage_id)
+	_apply_selected_fighters.call_deferred()
 
 
 func apply_stage(stage_id: String) -> void:
@@ -28,3 +29,25 @@ func apply_stage(stage_id: String) -> void:
 		dust_motes.color = Color(1.0, 0.88, 0.6, 0.9)
 		if sakura is CPUParticles2D:
 			(sakura as CPUParticles2D).visible = true
+
+
+func _apply_selected_fighters() -> void:
+	_apply_fighter_visual("Actors/Player1", CharacterRoster.p1_character_id)
+	_apply_fighter_visual("Actors/Player2", CharacterRoster.p2_character_id)
+
+
+func _apply_fighter_visual(player_path: String, char_id: String) -> void:
+	var player_node: Node = get_parent().get_node_or_null(player_path)
+	if player_node == null:
+		return
+	var sprite: Node = player_node.get_node_or_null("VisualRoot/AnimatedSprite2D")
+	if not (sprite is AnimatedSprite2D):
+		return
+	var anim_sprite: AnimatedSprite2D = sprite as AnimatedSprite2D
+	var frames: SpriteFrames = CharacterRoster.load_frames_for(char_id)
+	if frames != null:
+		anim_sprite.sprite_frames = frames
+		if anim_sprite.sprite_frames.has_animation("idle"):
+			anim_sprite.play("idle")
+	anim_sprite.modulate = Color.WHITE
+	anim_sprite.material = CharacterRoster.create_material_for(char_id)
