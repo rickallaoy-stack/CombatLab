@@ -4,17 +4,24 @@ extends Control
 signal local_match_requested()
 signal lan_host_requested(port: int)
 signal lan_join_requested(ip: String, port: int)
+signal stage_changed(stage_id: String)
 
 @export_file("*.tscn") var game_scene_path: String = "res://scenes/main/main.tscn"
 @export var default_port: int = 7777
 
+@onready var backdrop: TextureRect = $Backdrop
 @onready var main_buttons: VBoxContainer = %MainButtons
+@onready var stage_button: Button = %StageButton
 @onready var lan_panel: PanelContainer = %LanPanel
 @onready var controls_panel: PanelContainer = %ControlsPanel
 @onready var ip_input: LineEdit = %IpInput
 @onready var port_input: LineEdit = %PortInput
 @onready var status_label: Label = %StatusLabel
 @onready var click_sfx: AudioStreamPlayer = %ClickSfx
+@onready var menu_music: AudioStreamPlayer = %MenuMusic
+@onready var transition: SceneTransition = %SceneTransition
+
+var _stage_index: int = 0
 
 
 func _ready() -> void:
@@ -24,7 +31,11 @@ func _ready() -> void:
 	port_input.text = str(default_port)
 	status_label.text = ""
 
+	_stage_index = StageConfig.get_stage_index(StageConfig.selected_stage_id)
+	_refresh_stage_preview()
+
 	(%PlayLocalButton as Button).pressed.connect(_on_play_local_pressed)
+	stage_button.pressed.connect(_on_stage_pressed)
 	(%LanButton as Button).pressed.connect(_on_lan_pressed)
 	(%ControlsButton as Button).pressed.connect(_on_controls_pressed)
 	(%QuitButton as Button).pressed.connect(_on_quit_pressed)
@@ -34,17 +45,49 @@ func _ready() -> void:
 	(%LanBackButton as Button).pressed.connect(_on_back_pressed)
 	(%ControlsBackButton as Button).pressed.connect(_on_back_pressed)
 
+	menu_music.finished.connect(_on_menu_music_finished)
+
+
+func _on_menu_music_finished() -> void:
+	menu_music.play()
+
+
+func _exit_tree() -> void:
+	if menu_music != null:
+		menu_music.stop()
+
 
 func _play_click() -> void:
 	if click_sfx.stream != null:
 		click_sfx.play()
 
 
+func _refresh_stage_preview() -> void:
+	var stage: Dictionary = StageConfig.stages[_stage_index]
+	StageConfig.selected_stage_id = String(stage["id"])
+	stage_button.text = "ARÈNE : %s  ▸" % String(stage["label"]).to_upper()
+	var tex_path: String = String(stage["texture"])
+	if ResourceLoader.exists(tex_path):
+		var loaded: Resource = load(tex_path)
+		if loaded is Texture2D:
+			backdrop.texture = loaded as Texture2D
+
+
+func _on_stage_pressed() -> void:
+	_play_click()
+	_stage_index = (_stage_index + 1) % StageConfig.stages.size()
+	_refresh_stage_preview()
+	stage_changed.emit(StageConfig.selected_stage_id)
+
+
 func _on_play_local_pressed() -> void:
 	_play_click()
 	local_match_requested.emit()
 	if ResourceLoader.exists(game_scene_path):
-		get_tree().change_scene_to_file(game_scene_path)
+		if transition != null:
+			transition.fade_to_scene(game_scene_path)
+		else:
+			get_tree().change_scene_to_file(game_scene_path)
 
 
 func _on_lan_pressed() -> void:

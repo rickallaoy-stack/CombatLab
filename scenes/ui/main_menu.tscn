@@ -1,8 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_click.wav" id="3_click"]
+[ext_resource type="AudioStream" path="res://assets/music/menu_theme.wav" id="4_music"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="5_transition"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 64
@@ -100,7 +102,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.04, 0.1, 0.56)
+color = Color(0.06, 0.04, 0.1, 0.52)
 
 [node name="CenterLayout" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -110,12 +112,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -280.0
-offset_top = -240.0
+offset_top = -260.0
 offset_right = 280.0
-offset_bottom = 240.0
+offset_bottom = 260.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="Header" type="VBoxContainer" parent="CenterLayout"]
@@ -136,10 +138,10 @@ horizontal_alignment = 1
 
 [node name="MainButtons" type="VBoxContainer" parent="CenterLayout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(340, 0)
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 12
+theme_override_constants/separation = 11
 
 [node name="PlayLocalButton" type="Button" parent="CenterLayout/MainButtons"]
 unique_name_in_owner = true
@@ -149,6 +151,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
 text = "COMBAT LOCAL (1v1)"
+
+[node name="StageButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "ARÈNE : DOJO CRÉPUSCULE  ▸"
 
 [node name="LanButton" type="Button" parent="CenterLayout/MainButtons"]
 unique_name_in_owner = true
@@ -314,3 +325,12 @@ text = "RETOUR"
 [node name="ClickSfx" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("3_click")
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_music")
+volume_db = -10.0
+autoplay = true
+
+[node name="SceneTransition" parent="." instance=ExtResource("5_transition")]
+unique_name_in_owner = true
