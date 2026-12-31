@@ -7,9 +7,39 @@ signal attack_started(attack_name: String)
 signal player_damaged(amount: int)
 signal player_knocked_out(player_id: int)
 
+const PROJECTILE: PackedScene = preload("res://scenes/pojectile.tscn")
+const CHARGE_AURA_SCENE: PackedScene = preload("res://assets/effects/charge_aura.tscn")
+const DUST_PUFF_SCENE: PackedScene = preload("res://assets/effects/dust_puff.tscn")
+const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tscn")
+const BLOCK_SPARK_SCENE: PackedScene = preload("res://assets/effects/block_spark.tscn")
+const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://assets/effects/floating_damage.tscn")
+
+const SFX_JUMP: AudioStream = preload("res://assets/sounds/jump.wav")
+const SFX_JUMP_BOOST: AudioStream = preload("res://assets/sounds/jump_boost.wav")
+const SFX_PUNCH_LIGHT: AudioStream = preload("res://assets/sounds/punch_light.wav")
+const SFX_HIT_HEAVY: AudioStream = preload("res://assets/sounds/hit_heavy.wav")
+const SFX_GUARD: AudioStream = preload("res://assets/sounds/guard_block.wav")
+const SFX_SPECIAL: AudioStream = preload("res://assets/sounds/special_cast.wav")
+const SFX_KO: AudioStream = preload("res://assets/sounds/ko_impact.wav")
+
+enum State { NORMAL, ATTACK, CHARGE, HIT, KO, GUARD }
+
 @export var player_id: int = 1
 @export var max_hp: int = 100
 @export var max_mp: int = 100
+
+@export_group("Mouvement")
+@export var walk_speed: float = 260.0
+@export var run_multiplier: float = 1.7
+@export var depth_speed: float = 180.0
+@export var acceleration: float = 2200.0
+@export var friction: float = 2600.0
+@export var jump_velocity: float = 520.0
+@export var gravity: float = 1700.0
+@export var leap_speed: float = 900.0
+@export var leap_height: float = 400.0
+@export var leap_cost: int = 10
+@export var depth_hit_tolerance: float = 30.0
 
 @onready var shadow: Sprite2D = $Shadow
 @onready var visual_root: Node2D = $VisualRoot
@@ -25,16 +55,281 @@ var mp: int = 100
 var z_pos: float = 0.0
 var facing: int = 1
 
+var is_attacking: bool:
+	get:
+		return state in [State.ATTACK, State.HIT, State.KO, State.GUARD]
+
+var is_charging: bool:
+	get:
+		return state == State.CHARGE
+
+var z_velocity: float = 0.0
+var charge_time: float = 0.0
+var is_running: bool = false
+var special_window: float = 0.0
+var state: State = State.NORMAL
+var is_leaping: bool = false
+
+# Étape du combo (système Personne A)
+var combo_step: int = 0
+var combo_queued: bool = false
+
+var _sfx_player: AudioStreamPlayer
+var _charge_aura: Node2D
+var _was_running: bool = false
+var _dust_cooldown: float = 0.0
+
 
 func _ready() -> void:
 	hp = max_hp
 	mp = max_mp
 	facing = 1 if player_id == 1 else -1
 	_apply_facing()
-	if player_id == 2:
-		animated_sprite.modulate = Color(0.82, 0.9, 1.0, 1.0)
+	animated_sprite.modulate = Color.WHITE
+	animated_sprite.animation_finished.connect(_on_animation_finished)
+	add_to_group("players")
+
+	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.volume_db = -3.0
+	add_child(_sfx_player)
+
+	health_changed.emit(hp, max_hp)
+	mana_changed.emit(mp, max_mp)
+
+
+func _physics_process(delta: float) -> void:
+	hitbox.monitoring = true
+	if _dust_cooldown > 0.0:
+		_dust_cooldown = maxf(0.0, _dust_cooldown - delta)
+	_guard()
+	_move(delta)
+	_jump(delta)
+	_charge(delta)
+	_attack(delta)
+	_update_animation()
+
+
+func _move(delta: float) -> void:
+	var direction: Vector2 = Input.get_vector(
+		get_input_action("move_left"), get_input_action("move_right"),
+		get_input_action("move_up"), get_input_action("move_down")
+	)
+
+	if is_charging or state == State.KO or state == State.HIT or state == State.GUARD:
+		direction = Vector2.ZERO
+
+	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
+
+	var stick: Vector2 = Vector2(
+		Input.get_joy_axis(player_id - 1, JOY_AXIS_LEFT_X),
+		Input.get_joy_axis(player_id - 1, JOY_AXIS_LEFT_Y)
+	)
+	var run_action: StringName = get_input_action("run")
+	var run_pressed: bool = InputMap.has_action(run_action) and Input.is_action_pressed(run_action)
+	is_running = direction != Vector2.ZERO and (stick.length() > 0.8 or run_pressed)
+	if is_running:
+		target *= run_multiplier
+		if z_pos == 0.0 and (not _was_running or _dust_cooldown <= 0.0):
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-14.0 * float(facing), 0.0))
+			_dust_cooldown = 0.25
+
+	if is_leaping:
+		target.x = float(facing) * leap_speed
+		velocity.x = target.x
+
+	var rate: float = friction if direction == Vector2.ZERO else acceleration
+	velocity = velocity.move_toward(target, rate * delta)
+	move_and_slide()
+
+	if direction.x != 0.0 and not is_attacking:
+		facing = 1 if direction.x > 0.0 else -1
+		_apply_facing()
+
+	_was_running = is_running
+
+
+# Saut simulé + Saut boosté (système Personne A)
+func _jump(delta: float) -> void:
+	if not is_attacking and Input.is_action_just_pressed(get_input_action("jump")):
+		if z_pos == 0.0:
+			z_velocity = jump_velocity
+			_play_sfx(SFX_JUMP)
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2.ZERO)
+		elif not is_leaping and mp >= leap_cost:
+			mp -= leap_cost
+			mana_changed.emit(mp, max_mp)
+			is_leaping = true
+			z_velocity = leap_height
+			_play_sfx(SFX_JUMP_BOOST)
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-12.0 * float(facing), -z_pos))
+
+	if z_pos > 0.0 or z_velocity > 0.0:
+		z_velocity -= gravity * delta
+		z_pos = maxf(z_pos + z_velocity * delta, 0.0)
+		if z_pos == 0.0:
+			z_velocity = 0.0
+			is_leaping = false
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2.ZERO)
+
+	visual_root.position.y = -z_pos
+	var shadow_scale: float = clampf(1.0 - (z_pos / 320.0), 0.45, 1.0)
+	shadow.scale = Vector2(shadow_scale, shadow_scale)
+
+
+# Charge d'énergie + VFX ChargeAura
+func _charge(delta: float) -> void:
+	var charge_action: StringName = get_input_action("charge")
+	var wants_charge: bool = InputMap.has_action(charge_action) and Input.is_action_pressed(charge_action) and z_pos == 0.0
+	if wants_charge and state == State.NORMAL:
+		state = State.CHARGE
+		_set_charge_aura(true)
+	elif not wants_charge and state == State.CHARGE:
+		state = State.NORMAL
+		_set_charge_aura(false)
+
+	if state != State.CHARGE:
+		charge_time = 0.0
+		return
+
+	charge_time += delta
+	if charge_time >= 0.1:
+		charge_time = 0.0
+		mp = mini(mp + 2, max_mp)
+		mana_changed.emit(mp, max_mp)
+
+
+# Attaque combo 3 coups + Spécial Kamehameha (H direct OU Charge + F)
+func _attack(delta: float) -> void:
+	if is_charging:
+		special_window = 2.0
 	else:
-		animated_sprite.modulate = Color.WHITE
+		special_window = maxf(special_window - delta, 0.0)
+
+	var special_action: StringName = get_input_action("special")
+	var pressed_special: bool = InputMap.has_action(special_action) and Input.is_action_just_pressed(special_action)
+	if pressed_special and not is_attacking and mp >= 25:
+		_set_charge_aura(false)
+		state = State.ATTACK
+		combo_queued = false
+		combo_step = 0
+		mp -= 25
+		mana_changed.emit(mp, max_mp)
+		_play_anim(&"special")
+		attack_started.emit("special")
+		_play_sfx(SFX_SPECIAL)
+		_shoot()
+		return
+
+	if not Input.is_action_just_pressed(get_input_action("attack")):
+		return
+
+	if state == State.ATTACK:
+		combo_queued = combo_step > 0
+	elif not is_attacking:
+		_set_charge_aura(false)
+		state = State.ATTACK
+		combo_queued = false
+		if special_window > 0.0 and mp >= 25:
+			special_window = 0.0
+			combo_step = 0
+			mp -= 25
+			mana_changed.emit(mp, max_mp)
+			_play_anim(&"special")
+			attack_started.emit("special")
+			_play_sfx(SFX_SPECIAL)
+			_shoot()
+		else:
+			combo_step = 1
+			_play_anim(&"attack1")
+			attack_started.emit("attack1")
+			_play_sfx(SFX_PUNCH_LIGHT)
+			_punch(8)
+
+
+func _guard() -> void:
+	var wants_guard: bool = Input.is_action_pressed(get_input_action("defend")) and z_pos == 0.0
+	if wants_guard and state == State.NORMAL:
+		state = State.GUARD
+		_play_anim(&"guard")
+	elif not wants_guard and state == State.GUARD:
+		state = State.NORMAL
+
+
+# Gestion des dégâts, garde, VFX et KO
+func take_damage(amount: int) -> void:
+	if hp <= 0:
+		return
+	var blocked: bool = (state == State.GUARD)
+	var final_dmg: int = maxi(1, int(round(float(amount) * 0.25))) if blocked else amount
+	hp = maxi(hp - final_dmg, 0)
+	health_changed.emit(hp, max_hp)
+	player_damaged.emit(final_dmg)
+
+	if blocked:
+		_play_sfx(SFX_GUARD)
+		_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -48.0))
+		_spawn_floating_text("BLOCK!", Color(0.45, 0.88, 1.0, 1.0))
+	else:
+		_set_charge_aura(false)
+		_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
+		_spawn_floating_text("-%d" % final_dmg, Color(1.0, 0.86, 0.28, 1.0))
+
+	if hp == 0:
+		state = State.KO
+		is_leaping = false
+		_set_charge_aura(false)
+		_play_sfx(SFX_KO)
+		_play_anim(&"knockdown")
+		player_knocked_out.emit(player_id)
+	elif not blocked:
+		state = State.HIT
+		_play_sfx(SFX_HIT_HEAVY if amount >= 10 else SFX_PUNCH_LIGHT)
+		_play_anim(&"hit")
+
+
+func _punch(damage_amount: int) -> void:
+	var hit_targets: Array[Node] = []
+	for area: Area2D in hitbox.get_overlapping_areas():
+		var target: Node = area.get_parent()
+		if target == null or target == self or target in hit_targets:
+			continue
+		if target is Node2D:
+			var target_y: float = (target as Node2D).global_position.y
+			if absf(target_y - global_position.y) > depth_hit_tolerance:
+				continue
+		hit_targets.append(target)
+		if target.has_method("take_damage"):
+			target.call("take_damage", damage_amount)
+		elif target.has_method("take_hit"):
+			target.call("take_hit", 1)
+
+
+func _update_animation() -> void:
+	if is_charging:
+		if animated_sprite.animation != &"charge":
+			_play_anim(&"charge")
+		return
+	if is_attacking:
+		return
+
+	var animation: StringName = &"idle"
+	if z_pos > 0.0:
+		if z_velocity > 40.0 and animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(&"jump_rise"):
+			animation = &"jump_rise"
+		elif z_velocity <= 40.0 and animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(&"jump_fall"):
+			animation = &"jump_fall"
+		else:
+			animation = &"jump"
+	elif velocity.length() > 10.0:
+		animation = &"run" if is_running else &"walk"
+
+	if animated_sprite.animation != animation:
+		_play_anim(animation)
+
+
+func _play_anim(anim_name: StringName) -> void:
+	if animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(anim_name):
+		animated_sprite.play(anim_name)
 
 
 func get_input_action(base_name: String) -> StringName:
@@ -44,3 +339,72 @@ func get_input_action(base_name: String) -> StringName:
 func _apply_facing() -> void:
 	attack_pivot.scale.x = float(facing)
 	animated_sprite.flip_h = facing < 0
+
+
+func _on_animation_finished() -> void:
+	if state == State.KO or state == State.GUARD:
+		return
+	if state == State.ATTACK and combo_queued and combo_step < 3:
+		combo_queued = false
+		combo_step += 1
+		var anim_name: StringName = StringName("attack%d" % combo_step)
+		_play_anim(anim_name)
+		attack_started.emit(String(anim_name))
+		var dmg: int = 14 if combo_step == 3 else 10
+		_play_sfx(SFX_HIT_HEAVY if combo_step == 3 else SFX_PUNCH_LIGHT)
+		_punch(dmg)
+	else:
+		state = State.NORMAL
+
+
+func _shoot() -> void:
+	if get_parent() == null:
+		return
+	var ball: Node = PROJECTILE.instantiate()
+	if ball is Node2D:
+		var n2d: Node2D = ball as Node2D
+		n2d.position = position + Vector2(float(facing) * 44.0, -48.0)
+		n2d.set("direction", facing)
+		n2d.set("shooter", self)
+		n2d.set("origin_y", global_position.y)
+		get_parent().add_child(n2d)
+
+
+func _play_sfx(stream: AudioStream) -> void:
+	if _sfx_player != null and stream != null:
+		_sfx_player.stream = stream
+		_sfx_player.play()
+
+
+func _set_charge_aura(active: bool) -> void:
+	if active:
+		if _charge_aura == null:
+			var inst: Node = CHARGE_AURA_SCENE.instantiate()
+			if inst is Node2D:
+				_charge_aura = inst as Node2D
+				effects.add_child(_charge_aura)
+		if _charge_aura != null:
+			_charge_aura.visible = true
+	else:
+		if _charge_aura != null:
+			_charge_aura.visible = false
+
+
+func _spawn_ground_vfx(scene: PackedScene, offset_pos: Vector2) -> void:
+	if scene == null or get_parent() == null:
+		return
+	var inst: Node = scene.instantiate()
+	if inst is Node2D:
+		(inst as Node2D).global_position = global_position + offset_pos
+		get_parent().add_child(inst)
+
+
+func _spawn_floating_text(text_value: String, tint: Color) -> void:
+	if get_parent() == null:
+		return
+	var inst: Node = FLOATING_DAMAGE_SCENE.instantiate()
+	if inst is Node2D:
+		(inst as Node2D).global_position = global_position + Vector2(0.0, -96.0)
+		get_parent().add_child(inst)
+		if inst.has_method("setup"):
+			inst.call("setup", text_value, tint)

@@ -1,0 +1,58 @@
+extends Node2D
+
+const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tscn")
+
+@export var speed: float = 520.0
+@export var damage: int = 12
+@export var depth_tolerance: float = 35.0
+
+var direction: int = 1
+var shooter: Node
+var origin_y: float = 0.0
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var area: Area2D = $Area2D
+
+
+func _ready() -> void:
+	add_to_group("projectiles")
+	origin_y = global_position.y
+	sprite.play(&"projectile")
+	sprite.flip_h = direction < 0
+	area.collision_layer = 8
+	area.collision_mask = 4
+	area.monitoring = true
+	area.area_entered.connect(_on_area_entered)
+
+
+func _process(delta: float) -> void:
+	position.x += float(direction) * speed * delta
+	if position.x < -120.0 or position.x > 1420.0:
+		queue_free()
+
+
+func _on_area_entered(hit_area: Area2D) -> void:
+	var target: Node = hit_area.get_parent()
+	if target == null or target == shooter:
+		return
+	if target is Node2D:
+		var target_y: float = (target as Node2D).global_position.y
+		if absf(target_y - origin_y) > depth_tolerance:
+			return
+	if target.has_method("take_damage"):
+		target.call("take_damage", damage)
+		_spawn_impact()
+		queue_free()
+	elif target.has_method("take_hit"):
+		target.call("take_hit", 1)
+		_spawn_impact()
+		queue_free()
+
+
+func _spawn_impact() -> void:
+	if get_parent() == null:
+		return
+	var spark: Node = HIT_SPARK_SCENE.instantiate()
+	if spark is Node2D:
+		(spark as Node2D).global_position = global_position
+		get_parent().add_child(spark)

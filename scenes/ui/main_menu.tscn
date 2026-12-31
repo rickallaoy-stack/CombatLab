@@ -298,10 +298,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "JOUEUR 1
 Déplacement : Z / Q / S / D
-Saut : E
+Course : Shift
+Saut / Saut Boosté : E (×2 en l'air)
 Attaque (Combo x3) : F
-Défense : G
-Coup Spécial : H"
+Défense : G  |  Charge MP : C
+Coup Spécial : H (ou Charge + F)"
 label_settings = SubResource("LabelSettings_body")
 
 [node name="P2Info" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox/Grid"]
@@ -309,10 +310,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "JOUEUR 2
 Déplacement : Flèches
-Saut : O
+Course : I
+Saut / Saut Boosté : O (×2 en l'air)
 Attaque (Combo x3) : K
-Défense : L
-Coup Spécial : M"
+Défense : L  |  Charge MP : P
+Coup Spécial : M (ou Charge + K)"
 label_settings = SubResource("LabelSettings_body")
 
 [node name="ControlsBackButton" type="Button" parent="CenterLayout/ControlsPanel/ControlsVBox"]

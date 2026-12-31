@@ -1,9 +1,46 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/main/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="3_victory"]
+
+[sub_resource type="GDScript" id="GDScript_main_flow"]
+script/source = "extends Node2D
+
+@onready var hud: CombatHUD = $UILayer/HUD
+@onready var victory_screen: VictoryScreen = $UILayer/VictoryScreen
+
+
+func _ready() -> void:
+	_wire_match.call_deferred()
+
+
+func _wire_match() -> void:
+	var p1: Node = find_child(\"Player1\", true, false)
+	var p2: Node = find_child(\"Player2\", true, false)
+	if hud != null:
+		hud.bind_players(p1, p2)
+		hud.show_banner(\"FIGHT!\", 1.1)
+	if p1 != null and p1.has_signal(\"player_knocked_out\"):
+		p1.connect(\"player_knocked_out\", _on_player_ko)
+	if p2 != null and p2.has_signal(\"player_knocked_out\"):
+		p2.connect(\"player_knocked_out\", _on_player_ko)
+
+
+func _on_player_ko(ko_player_id: int) -> void:
+	var winner_id: int = 2 if ko_player_id == 1 else 1
+	await get_tree().create_timer(1.4).timeout
+	if is_instance_valid(victory_screen):
+		victory_screen.show_winner(winner_id)
+"
 
 [node name="Main" type="Node2D"]
+script = SubResource("GDScript_main_flow")
 
 [node name="Arena" parent="." instance=ExtResource("1_arena")]
 
 [node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UILayer" instance=ExtResource("2_hud")]
+
+[node name="VictoryScreen" parent="UILayer" instance=ExtResource("3_victory")]
