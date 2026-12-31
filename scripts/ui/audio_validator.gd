@@ -19,12 +19,24 @@ func _ready() -> void:
 	(%StopMusicBtn as Button).pressed.connect(_stop_music)
 
 	(%SfxJumpBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/jump.wav", "SFX : Son de Saut"))
-	(%SfxJumpBoostBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/jump_boost.wav", "SFX : Saut Boosté"))
+	(%SfxJumpBoostBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/jump_boost.wav", "SFX : Saut Boosté (Woosh air fendu)"))
 	(%SfxPunchBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/punch_light.wav", "SFX : Coup Léger"))
 	(%SfxHeavyBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/hit_heavy.wav", "SFX : Impact Lourd"))
-	(%SfxGuardBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/guard_block.wav", "SFX : Garde Bloquée"))
-	(%SfxSpecialBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/special_cast.wav", "SFX : Spécial Ki"))
-	(%SfxKoBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/ko_impact.wav", "SFX : K.O. Impact"))
+
+	(%SfxGuardBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/guard_block.wav", "SFX : Garde Bloquée (actuel)"))
+	(%SfxGuardV1Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/guard_block_v1.wav", "Garde V1 — Bouclier Acier Arcade (0.24s)"))
+	(%SfxGuardV2Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/guard_block_v2.wav", "Garde V2 — Garde Fer Lourd / Parry Sec (0.22s)"))
+	(%SfxGuardV3Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/guard_block_v3.wav", "Garde V3 — Parade Bracer Cristallin 16-bit (0.28s)"))
+
+	(%SfxSpecialBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/special_cast.wav", "SFX : Coup Spécial Ki (actuel)"))
+	(%SfxSpecialV1Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/special_cast_v1.wav", "Spécial Ki V1 — Hadouken Classique (1.20s)"))
+	(%SfxSpecialV2Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/special_cast_v2.wav", "Spécial Ki V2 — Éclair Plasma 16-bit (1.15s)"))
+	(%SfxSpecialV3Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/special_cast_v3.wav", "Spécial Ki V3 — Vague Ki Lourde (1.35s)"))
+
+	(%SfxKoBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/ko_impact.wav", "SFX : Impact K.O. (actuel)"))
+	(%SfxKoV1Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/ko_impact_v1.wav", "K.O. V1 — Arcade Classique + 80ms silence (1.50s)"))
+	(%SfxKoV2Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/ko_impact_v2.wav", "K.O. V2 — Tonnerre / Dragon Massif (1.72s)"))
+	(%SfxKoV3Btn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/ko_impact_v3.wav", "K.O. V3 — Neo Geo 16-bit Punchy (1.35s)"))
 
 	(%HitCrateBtn as Button).pressed.connect(_on_hit_crate_pressed)
 	(%ResetCrateBtn as Button).pressed.connect(_on_reset_crate_pressed)
@@ -61,9 +73,11 @@ func _stop_music() -> void:
 
 func _play_sfx(path: String, label_text: String) -> void:
 	if not ResourceLoader.exists(path):
+		now_playing_label.text = "Fichier introuvable : " + path
 		return
 	var res: Resource = load(path)
 	if res is AudioStream:
+		sfx_player.stop()
 		sfx_player.stream = res as AudioStream
 		sfx_player.play()
 		now_playing_label.text = "🔊 " + label_text

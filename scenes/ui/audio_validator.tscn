@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/audio_validator.gd" id="1_val"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
@@ -15,10 +15,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-content_margin_left = 20.0
-content_margin_top = 16.0
-content_margin_right = 20.0
-content_margin_bottom = 16.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
 bg_color = Color(0.16, 0.13, 0.24, 0.95)
@@ -31,10 +31,26 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_var_btn"]
+bg_color = Color(0.12, 0.17, 0.28, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.78, 0.98, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 bg_color = Color(0.78, 0.24, 0.24, 1)
@@ -47,13 +63,13 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 34
+font_size = 32
 font_color = Color(1, 0.88, 0.42, 1)
 outline_size = 6
 outline_color = Color(0.15, 0.05, 0.08, 1)
@@ -86,7 +102,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.04, 0.09, 0.55)
+color = Color(0.05, 0.04, 0.09, 0.58)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -95,32 +111,32 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
-text = "JOUR 2 — VALIDATION MÉLODIES, SFX & DÉCOR INTERACTIF"
+text = "JOUR 2 — VALIDATION MÉLODIES, SFX (V1/V2/V3) & DÉCOR INTERACTIF"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
 [node name="NowPlayingLabel" type="Label" parent="Margin/RootVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Clique sur une piste ou un SFX pour écouter et valider"
+theme_override_font_sizes/font_size = 19
+text = "Clique sur V1 / V2 / V3 pour comparer Garde Bloquée, Spécial Ki et Impact K.O."
 horizontal_alignment = 1
 
 [node name="Columns" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
 [node name="MusicCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
 layout_mode = 2
@@ -129,18 +145,18 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/MusicCard"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 11
 
 [node name="Header" type="Label" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "🎵 THÈMES MUSICAUX"
 horizontal_alignment = 1
 
 [node name="PlayMainThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "▶ MAIN THEME (Dojo Héroïque)"
@@ -148,7 +164,7 @@ text = "▶ MAIN THEME (Dojo Héroïque)"
 [node name="PlayBattleThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "▶ BEFORE THE FINAL STRIKE (Combat)"
@@ -156,7 +172,7 @@ text = "▶ BEFORE THE FINAL STRIKE (Combat)"
 [node name="PlayBlastThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "▶ THÈME DE BLAST / CLASH (150 BPM)"
@@ -164,7 +180,7 @@ text = "▶ THÈME DE BLAST / CLASH (150 BPM)"
 [node name="StopMusicBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "■ STOP MUSIQUE"
@@ -172,68 +188,183 @@ text = "■ STOP MUSIQUE"
 [node name="SfxCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.25
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/SfxCard"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Columns/SfxCard"]
 layout_mode = 2
-theme_override_constants/separation = 10
 
-[node name="Header" type="Label" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
 text = "🔊 EFFETS SONORES (SFX)"
 horizontal_alignment = 1
 
-[node name="SfxJumpBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="JumpRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxJumpBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/JumpRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🔊 SON DE SAUT (jump.wav)"
+text = "🔊 Saut"
 
-[node name="SfxJumpBoostBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="SfxJumpBoostBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/JumpRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🔊 SAUT BOOSTÉ (jump_boost.wav)"
+text = "🔊 Saut Boosté (Woosh)"
 
-[node name="SfxPunchBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="HitRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxPunchBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/HitRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "🔊 Coup Léger"
 
-[node name="SfxHeavyBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="SfxHeavyBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/HitRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "🔊 Impact Lourd"
 
-[node name="SfxGuardBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="SfxGuardBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🔊 Garde Bloquée"
+text = "🛡️ GARDE BLOQUÉE (actif = V1)"
 
-[node name="SfxSpecialBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
-unique_name_in_owner = true
+[node name="GuardVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🔊 Coup Spécial Ki"
+theme_override_constants/separation = 6
 
-[node name="SfxKoBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+[node name="SfxGuardV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Acier"
+
+[node name="SfxGuardV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Fer Sec"
+
+[node name="SfxGuardV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Cristallin"
+
+[node name="SfxSpecialBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🔊 Impact K.O."
+text = "⚡ COUP SPÉCIAL KI (actif = V1)"
+
+[node name="SpecialVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxSpecialV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Hadouken"
+
+[node name="SfxSpecialV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Plasma"
+
+[node name="SfxSpecialV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Ki Lourd"
+
+[node name="SfxKoBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 IMPACT K.O. (actif = V1)"
+
+[node name="KoVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxKoV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Arcade"
+
+[node name="SfxKoV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Tonnerre"
+
+[node name="SfxKoV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Neo Geo"
 
 [node name="PropCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
 layout_mode = 2
@@ -246,7 +377,7 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "📦 DÉCOR INTERACTIF"
 horizontal_alignment = 1
 
@@ -257,7 +388,7 @@ size_flags_vertical = 3
 
 [node name="DemoCrate" parent="Margin/RootVBox/Columns/PropCard/VBox/CrateStage" instance=ExtResource("3_crate")]
 unique_name_in_owner = true
-position = Vector2(180, 175)
+position = Vector2(170, 175)
 scale = Vector2(2.2, 2.2)
 
 [node name="CrateStatusLabel" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox"]
@@ -270,7 +401,7 @@ horizontal_alignment = 1
 [node name="HitCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "💥 FRAPPER LA CAISSE"
@@ -278,6 +409,7 @@ text = "💥 FRAPPER LA CAISSE"
 [node name="ResetCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "↺ RÉPARER"
@@ -288,4 +420,4 @@ volume_db = -6.0
 
 [node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-volume_db = -3.0
+volume_db = -1.0
