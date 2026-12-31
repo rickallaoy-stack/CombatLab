@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=35 format=3]
+[gd_resource type="SpriteFrames" load_steps=37 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_0.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_1.png" id="i1"]
@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/run/run_1.png" id="r1"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/run/run_2.png" id="r2"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/run/run_3.png" id="r3"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/run/run_4.png" id="r4"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/run/run_5.png" id="r5"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/jump/jump_0.png" id="j0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/jump/jump_1.png" id="j1"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/jump/jump_2.png" id="j2"]
@@ -293,6 +295,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("r3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r5")
 }],
 "loop": true,
 "name": &"run",

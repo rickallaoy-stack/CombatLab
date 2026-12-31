@@ -253,8 +253,19 @@ func _update_guard_and_stun(delta: float) -> void:
 func _update_grab_states(delta: float) -> void:
 	if state == State.GRAB:
 		_grab_timer = maxf(0.0, _grab_timer - delta)
+		# Permet de choisir la direction de projection (Gauche / Droite) pendant la saisie
+		var steer_x: float = Input.get_axis(get_input_action("move_left"), get_input_action("move_right"))
+		if steer_x < -0.25 and facing != -1:
+			facing = -1
+			_apply_facing()
+		elif steer_x > 0.25 and facing != 1:
+			facing = 1
+			_apply_facing()
+
 		if _grab_target != null and is_instance_valid(_grab_target) and _grab_target.state == State.THROWN:
-			_grab_target.global_position = global_position + Vector2(float(facing) * 38.0, 0.0)
+			_grab_target.facing = -facing
+			_grab_target._apply_facing()
+			_grab_target.global_position = global_position + Vector2(float(facing) * 46.0, 0.0)
 		else:
 			_grab_target = null
 			state = State.NORMAL
@@ -445,6 +456,7 @@ func _attack(delta: float) -> void:
 	var special_action: StringName = get_input_action("special")
 	var pressed_special: bool = InputMap.has_action(special_action) and Input.is_action_just_pressed(special_action)
 	if pressed_special and not is_attacking and mp >= sp_cost:
+		_sync_facing_from_input()
 		_set_charge_aura(false)
 		state = State.ATTACK
 		combo_queued = false
@@ -470,9 +482,11 @@ func _attack(delta: float) -> void:
 	# Grab : Bas maintenu + Attaque, UNIQUEMENT hors combo (state == NORMAL) et au sol
 	var holding_down: bool = Input.is_action_pressed(get_input_action("move_down"))
 	if holding_down and state == State.NORMAL and z_pos <= 0.0:
+		_sync_facing_from_input()
 		_try_grab()
 		return
 
+	_sync_facing_from_input()
 	_set_charge_aura(false)
 	state = State.ATTACK
 	combo_queued = false
@@ -576,8 +590,18 @@ func enter_thrown_state(grabber_node: PlayerController) -> void:
 	visual_root.position = Vector2.ZERO
 	facing = -grabber_node.facing
 	_apply_facing()
-	global_position = grabber_node.global_position + Vector2(float(grabber_node.facing) * 38.0, 0.0)
+	global_position = grabber_node.global_position + Vector2(float(grabber_node.facing) * 46.0, 0.0)
 	_play_anim_fallback(&"thrown", &"hit")
+
+
+func _sync_facing_from_input() -> void:
+	var dir_x: float = Input.get_axis(get_input_action("move_left"), get_input_action("move_right"))
+	if dir_x < -0.2:
+		facing = -1
+		_apply_facing()
+	elif dir_x > 0.2:
+		facing = 1
+		_apply_facing()
 
 
 func release_from_throw(damage_amount: int, throw_dir: int, force: Vector2, kd_dur: float) -> void:
