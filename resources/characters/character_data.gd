@@ -34,6 +34,11 @@ extends Resource
 @export var leap_height: float = 400.0
 @export var leap_cost: int = 10
 
+@export_group("Réactions, Recul & Relevé")
+@export var knockback_friction: float = 950.0
+@export var default_knockdown_duration: float = 0.75
+@export var getup_invuln_duration: float = 0.6
+
 @export_group("Coups & Techniques (Move List)")
 @export var combo_attacks: Array[AttackData] = []
 @export var special_attacks: Array[AttackData] = []

@@ -6,6 +6,10 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 @export var damage: int = 12
 @export var depth_tolerance: float = 35.0
 @export var ki_tint: Color = Color.WHITE
+@export var knockback: Vector2 = Vector2(340.0, 120.0)
+@export var guard_knockback_ratio: float = 0.5
+@export var causes_knockdown: bool = false
+@export var knockdown_duration: float = 0.75
 
 var direction: int = 1
 var shooter: Node
@@ -42,7 +46,16 @@ func _on_area_entered(hit_area: Area2D) -> void:
 		if absf(target_y - origin_y) > depth_tolerance:
 			return
 	if target.has_method("take_damage"):
-		target.call("take_damage", damage)
+		if target.get("is_invulnerable") == true:
+			return
+		var hit_info: Dictionary = {
+			"direction": direction,
+			"knockback": knockback,
+			"guard_knockback_ratio": guard_knockback_ratio,
+			"causes_knockdown": causes_knockdown,
+			"knockdown_duration": knockdown_duration,
+		}
+		target.call("take_damage", damage, hit_info)
 		_spawn_impact()
 		queue_free()
 	elif target.has_method("take_hit"):

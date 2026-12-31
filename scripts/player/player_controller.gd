@@ -22,7 +22,7 @@ const SFX_GUARD: AudioStream = preload("res://assets/sounds/guard_block.wav")
 const SFX_SPECIAL: AudioStream = preload("res://assets/sounds/special_cast.wav")
 const SFX_KO: AudioStream = preload("res://assets/sounds/ko_impact.wav")
 
-enum State { NORMAL, ATTACK, CHARGE, HIT, KO, GUARD }
+enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD }
 
 @export var player_id: int = 1
 @export var character_data: CharacterData
@@ -41,6 +41,9 @@ enum State { NORMAL, ATTACK, CHARGE, HIT, KO, GUARD }
 @export var leap_height: float = 400.0
 @export var leap_cost: int = 10
 @export var depth_hit_tolerance: float = 30.0
+@export var knockback_friction: float = 950.0
+@export var default_knockdown_duration: float = 0.75
+@export var getup_invuln_duration: float = 0.6
 
 @onready var shadow: Sprite2D = $Shadow
 @onready var visual_root: Node2D = $VisualRoot
@@ -58,7 +61,11 @@ var facing: int = 1
 
 var is_attacking: bool:
 	get:
-		return state in [State.ATTACK, State.HIT, State.KO, State.GUARD]
+		return state in [State.ATTACK, State.HIT, State.KNOCKDOWN, State.GETUP, State.KO, State.GUARD]
+
+var is_invulnerable: bool:
+	get:
+		return state in [State.KNOCKDOWN, State.GETUP, State.KO] or _invuln_timer > 0.0
 
 var is_charging: bool:
 	get:
@@ -79,6 +86,10 @@ var _sfx_player: AudioStreamPlayer
 var _charge_aura: Node2D
 var _was_running: bool = false
 var _dust_cooldown: float = 0.0
+var _knockback_velocity: Vector2 = Vector2.ZERO
+var _knockdown_timer: float = 0.0
+var _invuln_timer: float = 0.0
+var _invuln_blink_time: float = 0.0
 
 
 func _ready() -> void:
@@ -126,12 +137,16 @@ func _load_stats_from_character_data(data: CharacterData) -> void:
 	leap_speed = data.leap_speed
 	leap_height = data.leap_height
 	leap_cost = data.leap_cost
+	knockback_friction = data.knockback_friction
+	default_knockdown_duration = data.default_knockdown_duration
+	getup_invuln_duration = data.getup_invuln_duration
 
 
 func _physics_process(delta: float) -> void:
 	hitbox.monitoring = true
 	if _dust_cooldown > 0.0:
 		_dust_cooldown = maxf(0.0, _dust_cooldown - delta)
+	_update_knockdown_and_invuln(delta)
 	_guard()
 	_move(delta)
 	_jump(delta)
@@ -140,13 +155,59 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 
 
+func _update_knockdown_and_invuln(delta: float) -> void:
+	if state == State.KNOCKDOWN and z_pos <= 0.0:
+		_knockdown_timer = maxf(0.0, _knockdown_timer - delta)
+		if _knockdown_timer <= 0.0:
+			_start_getup()
+
+	if _invuln_timer > 0.0:
+		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+		_invuln_blink_time += delta
+		var alpha: float = 0.42 if int(_invuln_blink_time * 22.0) % 2 == 0 else 1.0
+		animated_sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
+		if _invuln_timer <= 0.0:
+			animated_sprite.modulate = Color.WHITE
+			_invuln_blink_time = 0.0
+
+
+func _start_getup() -> void:
+	state = State.GETUP
+	_knockback_velocity = Vector2.ZERO
+	if animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(&"getup"):
+		_play_anim(&"getup")
+	else:
+		_finish_getup()
+
+
+func _finish_getup() -> void:
+	state = State.NORMAL
+	_invuln_timer = getup_invuln_duration
+	_invuln_blink_time = 0.0
+
+
 func _move(delta: float) -> void:
+	# Applique le recul (knockback) en priorité pendant HIT / KNOCKDOWN / KO / GUARD / GETUP
+	if state in [State.HIT, State.KNOCKDOWN, State.GETUP, State.KO]:
+		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
+		velocity = _knockback_velocity
+		move_and_slide()
+		_was_running = false
+		return
+
+	if state == State.GUARD:
+		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * 1.4 * delta)
+		velocity = _knockback_velocity
+		move_and_slide()
+		_was_running = false
+		return
+
 	var direction: Vector2 = Input.get_vector(
 		get_input_action("move_left"), get_input_action("move_right"),
 		get_input_action("move_up"), get_input_action("move_down")
 	)
 
-	if is_charging or state == State.KO or state == State.HIT or state == State.GUARD:
+	if is_charging:
 		direction = Vector2.ZERO
 
 	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
@@ -283,7 +344,7 @@ func _attack(delta: float) -> void:
 			_play_anim(anim1)
 			attack_started.emit(String(anim1))
 			_play_sfx(sfx1)
-			_punch(dmg1)
+			_punch(atk1, dmg1)
 
 
 func _guard() -> void:
@@ -295,9 +356,9 @@ func _guard() -> void:
 		state = State.NORMAL
 
 
-# Gestion des dégâts, garde, VFX et KO
-func take_damage(amount: int) -> void:
-	if hp <= 0:
+# Gestion des dégâts, recul (knockback), mise au sol (knockdown), garde, VFX et KO
+func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
+	if hp <= 0 or is_invulnerable:
 		return
 	var blocked: bool = (state == State.GUARD)
 	var final_dmg: int = maxi(1, int(round(float(amount) * 0.25))) if blocked else amount
@@ -305,12 +366,24 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(hp, max_hp)
 	player_damaged.emit(final_dmg)
 
+	var hit_dir: int = int(hit_info.get("direction", -facing))
+	if hit_dir == 0:
+		hit_dir = -facing
+	var kb: Vector2 = hit_info.get("knockback", Vector2(140.0, 0.0)) as Vector2
+	var guard_kb_ratio: float = float(hit_info.get("guard_knockback_ratio", 0.45))
+	var causes_kd: bool = bool(hit_info.get("causes_knockdown", false))
+	var kd_duration: float = float(hit_info.get("knockdown_duration", default_knockdown_duration))
+
 	if blocked:
+		_knockback_velocity = Vector2(float(hit_dir) * kb.x * guard_kb_ratio, 0.0)
 		_play_sfx(SFX_GUARD)
 		_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -48.0))
 		_spawn_floating_text("BLOCK!", Color(0.45, 0.88, 1.0, 1.0))
 	else:
 		_set_charge_aura(false)
+		_knockback_velocity = Vector2(float(hit_dir) * kb.x, 0.0)
+		if kb.y > 0.0:
+			z_velocity = maxf(z_velocity, kb.y)
 		_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
 		_spawn_floating_text("-%d" % final_dmg, Color(1.0, 0.86, 0.28, 1.0))
 
@@ -318,16 +391,33 @@ func take_damage(amount: int) -> void:
 		state = State.KO
 		is_leaping = false
 		_set_charge_aura(false)
+		_knockback_velocity = Vector2(float(hit_dir) * maxf(kb.x, 320.0), 0.0)
+		z_velocity = maxf(z_velocity, maxf(kb.y, 180.0))
 		_play_sfx(SFX_KO)
 		_play_anim(&"knockdown")
 		player_knocked_out.emit(player_id)
 	elif not blocked:
-		state = State.HIT
-		_play_sfx(SFX_HIT_HEAVY if amount >= 10 else SFX_PUNCH_LIGHT)
-		_play_anim(&"hit")
+		is_leaping = false
+		if causes_kd:
+			state = State.KNOCKDOWN
+			_knockdown_timer = kd_duration
+			_play_sfx(SFX_HIT_HEAVY)
+			_play_anim(&"knockdown")
+		else:
+			state = State.HIT
+			_play_sfx(SFX_HIT_HEAVY if amount >= 10 else SFX_PUNCH_LIGHT)
+			_play_anim(&"hit")
 
 
-func _punch(damage_amount: int) -> void:
+func _punch(atk_data: AttackData, fallback_damage: int) -> void:
+	var damage_amount: int = atk_data.damage if atk_data != null else fallback_damage
+	var hit_info: Dictionary = {
+		"direction": facing,
+		"knockback": atk_data.knockback if atk_data != null else Vector2(140.0, 0.0),
+		"guard_knockback_ratio": atk_data.guard_knockback_ratio if atk_data != null else 0.45,
+		"causes_knockdown": atk_data.causes_knockdown if atk_data != null else (combo_step >= 3),
+		"knockdown_duration": atk_data.knockdown_duration if atk_data != null else default_knockdown_duration,
+	}
 	var hit_targets: Array[Node] = []
 	for area: Area2D in hitbox.get_overlapping_areas():
 		var target: Node = area.get_parent()
@@ -339,7 +429,7 @@ func _punch(damage_amount: int) -> void:
 				continue
 		hit_targets.append(target)
 		if target.has_method("take_damage"):
-			target.call("take_damage", damage_amount)
+			target.call("take_damage", damage_amount, hit_info)
 		elif target.has_method("take_hit"):
 			target.call("take_hit", 1)
 
@@ -382,7 +472,10 @@ func _apply_facing() -> void:
 
 
 func _on_animation_finished() -> void:
-	if state == State.KO or state == State.GUARD:
+	if state == State.KO or state == State.GUARD or state == State.KNOCKDOWN:
+		return
+	if state == State.GETUP:
+		_finish_getup()
 		return
 	var max_combo: int = character_data.combo_attacks.size() if (character_data != null and not character_data.combo_attacks.is_empty()) else 3
 	if state == State.ATTACK and combo_queued and combo_step < max_combo:
@@ -396,7 +489,7 @@ func _on_animation_finished() -> void:
 		_play_anim(anim_name)
 		attack_started.emit(String(anim_name))
 		_play_sfx(sfx)
-		_punch(dmg)
+		_punch(atk, dmg)
 	else:
 		state = State.NORMAL
 
@@ -414,6 +507,10 @@ func _shoot(sp_atk: AttackData = null) -> void:
 		if sp_atk != null:
 			n2d.set("damage", sp_atk.damage)
 			n2d.set("speed", sp_atk.projectile_speed)
+			n2d.set("knockback", sp_atk.knockback)
+			n2d.set("guard_knockback_ratio", sp_atk.guard_knockback_ratio)
+			n2d.set("causes_knockdown", sp_atk.causes_knockdown)
+			n2d.set("knockdown_duration", sp_atk.knockdown_duration)
 		if character_data != null:
 			n2d.set("ki_tint", character_data.ki_color)
 		get_parent().add_child(n2d)
