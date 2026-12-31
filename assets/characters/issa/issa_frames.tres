@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=37 format=3]
+[gd_resource type="SpriteFrames" load_steps=43 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_0.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_1.png" id="i1"]
@@ -20,10 +20,16 @@
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/jump/jump_3.png" id="j3"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack1_0.png" id="a10"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack1_1.png" id="a11"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack1_2.png" id="a12"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack2_0.png" id="a20"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack2_1.png" id="a21"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack2_2.png" id="a22"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_0.png" id="a30"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_1.png" id="a31"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_2.png" id="a32"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_3.png" id="a33"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_4.png" id="a34"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/attack/attack3_5.png" id="a35"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/guard/guard_0.png" id="g0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/charge/charge_0.png" id="c0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/charge/charge_1.png" id="c1"]
@@ -43,85 +49,115 @@ animations = [{
 "duration": 0.55,
 "texture": ExtResource("a10")
 }, {
-"duration": 1.3,
+"duration": 1.25,
 "texture": ExtResource("a11")
 }, {
-"duration": 0.55,
+"duration": 0.65,
+"texture": ExtResource("a12")
+}, {
+"duration": 0.45,
 "texture": ExtResource("i0")
 }],
 "loop": false,
 "name": &"attack1",
-"speed": 13.0
+"speed": 14.0
 }, {
 "frames": [{
-"duration": 0.6,
+"duration": 0.55,
 "texture": ExtResource("a20")
 }, {
 "duration": 1.35,
 "texture": ExtResource("a21")
 }, {
-"duration": 0.6,
+"duration": 0.7,
+"texture": ExtResource("a22")
+}, {
+"duration": 0.45,
 "texture": ExtResource("i0")
 }],
 "loop": false,
 "name": &"attack2",
-"speed": 12.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 0.65,
 "texture": ExtResource("a30")
 }, {
-"duration": 1.55,
+"duration": 0.7,
 "texture": ExtResource("a31")
 }, {
-"duration": 0.7,
-"texture": ExtResource("i0")
+"duration": 1.3,
+"texture": ExtResource("a32")
+}, {
+"duration": 1.15,
+"texture": ExtResource("a33")
+}, {
+"duration": 0.75,
+"texture": ExtResource("a34")
+}, {
+"duration": 0.65,
+"texture": ExtResource("a35")
 }],
 "loop": false,
 "name": &"attack3",
-"speed": 11.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 0.55,
 "texture": ExtResource("a10")
 }, {
-"duration": 1.3,
+"duration": 1.25,
 "texture": ExtResource("a11")
 }, {
-"duration": 0.55,
+"duration": 0.65,
+"texture": ExtResource("a12")
+}, {
+"duration": 0.45,
 "texture": ExtResource("i0")
 }],
 "loop": false,
 "name": &"attack_1",
-"speed": 13.0
+"speed": 14.0
 }, {
 "frames": [{
-"duration": 0.6,
+"duration": 0.55,
 "texture": ExtResource("a20")
 }, {
 "duration": 1.35,
 "texture": ExtResource("a21")
 }, {
-"duration": 0.6,
+"duration": 0.7,
+"texture": ExtResource("a22")
+}, {
+"duration": 0.45,
 "texture": ExtResource("i0")
 }],
 "loop": false,
 "name": &"attack_2",
-"speed": 12.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 0.65,
 "texture": ExtResource("a30")
 }, {
-"duration": 1.55,
+"duration": 0.7,
 "texture": ExtResource("a31")
 }, {
-"duration": 0.7,
-"texture": ExtResource("i0")
+"duration": 1.3,
+"texture": ExtResource("a32")
+}, {
+"duration": 1.15,
+"texture": ExtResource("a33")
+}, {
+"duration": 0.75,
+"texture": ExtResource("a34")
+}, {
+"duration": 0.65,
+"texture": ExtResource("a35")
 }],
 "loop": false,
 "name": &"attack_3",
-"speed": 11.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
