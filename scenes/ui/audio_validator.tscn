@@ -156,18 +156,26 @@ horizontal_alignment = 1
 [node name="PlayMainThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "▶ MAIN THEME (Dojo Héroïque)"
+text = "▶ MENU — Dojo Erhu (CC0)"
+
+[node name="PlayCharSelectBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ CHOIX PERSO — Loop (CC0)"
 
 [node name="PlayBattleThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "▶ BEFORE THE FINAL STRIKE (Combat)"
+text = "▶ COMBAT — Before Final Strike"
 
 [node name="PlayBlastThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true

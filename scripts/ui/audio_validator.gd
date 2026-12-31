@@ -13,9 +13,10 @@ var _loop_music: bool = true
 func _ready() -> void:
 	music_player.finished.connect(_on_music_finished)
 
-	(%PlayMainThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/main_theme.wav", "MAIN THEME — Dojo Héroïque (112 BPM)"))
-	(%PlayBattleThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/before_the_final_strike.mp3", "BEFORE THE FINAL STRIKE — Combat"))
-	(%PlayBlastThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/blast_theme.wav", "THEME DE BLAST / CLASH (150 BPM)"))
+	(%PlayMainThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/menu_music_2.mp3", "MENU PRINCIPAL — Dojo Erhu & Tambours (CC0)"))
+	(%PlayCharSelectBtn as Button).pressed.connect(_play_music.bind("res://assets/music/char_select_loop.ogg", "SÉLECTION DE PERSOS — Theme Loop (CC0)"))
+	(%PlayBattleThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/before_the_final_strike.mp3", "COMBAT ARÈNE — Before the Final Strike"))
+	(%PlayBlastThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/blast_theme.wav", "THÈME DE BLAST / CLASH (150 BPM)"))
 	(%StopMusicBtn as Button).pressed.connect(_stop_music)
 
 	(%SfxJumpBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/jump.wav", "SFX : Son de Saut"))
