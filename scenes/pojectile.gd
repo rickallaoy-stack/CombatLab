@@ -8,6 +8,7 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 @export var ki_tint: Color = Color.WHITE
 @export var knockback: Vector2 = Vector2(340.0, 120.0)
 @export var guard_knockback_ratio: float = 0.5
+@export var guard_damage: float = 30.0
 @export var causes_knockdown: bool = false
 @export var knockdown_duration: float = 0.75
 @export var hitstop_duration: float = 0.055
@@ -53,6 +54,7 @@ func _on_area_entered(hit_area: Area2D) -> void:
 			"direction": direction,
 			"knockback": knockback,
 			"guard_knockback_ratio": guard_knockback_ratio,
+			"guard_damage": guard_damage,
 			"causes_knockdown": causes_knockdown,
 			"knockdown_duration": knockdown_duration,
 			"hitstop_duration": hitstop_duration,

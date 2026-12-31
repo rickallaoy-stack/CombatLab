@@ -14,9 +14,10 @@ extends Resource
 @export var recovery: float = 0.16
 @export var mana_cost: int = 0
 
-@export_group("Recul & Mise au Sol")
+@export_group("Recul, Garde & Mise au Sol")
 @export var knockback: Vector2 = Vector2(140.0, 0.0)
 @export_range(0.0, 1.0, 0.05) var guard_knockback_ratio: float = 0.45
+@export var guard_damage: float = 20.0
 @export var causes_knockdown: bool = false
 @export var knockdown_duration: float = 0.75
 

@@ -12,6 +12,7 @@ signal round_intro_finished()
 @onready var p1_hp_bar: ProgressBar = %P1HpBar
 @onready var p1_hp_trail: ProgressBar = %P1HpTrail
 @onready var p1_mp_bar: ProgressBar = %P1MpBar
+@onready var p1_guard_bar: ProgressBar = %P1GuardBar
 @onready var p1_combo_label: Label = %P1ComboLabel
 
 @onready var p2_name_label: Label = $TopMargin/TopRow/P2Panel/Bars/P2Name
@@ -19,6 +20,7 @@ signal round_intro_finished()
 @onready var p2_hp_bar: ProgressBar = %P2HpBar
 @onready var p2_hp_trail: ProgressBar = %P2HpTrail
 @onready var p2_mp_bar: ProgressBar = %P2MpBar
+@onready var p2_guard_bar: ProgressBar = %P2GuardBar
 @onready var p2_combo_label: Label = %P2ComboLabel
 
 @onready var timer_label: Label = %TimerLabel
@@ -109,6 +111,10 @@ func _connect_player_signals(player: Node, slot: int) -> void:
 		var cb_mp: Callable = _on_p1_mana_changed if slot == 1 else _on_p2_mana_changed
 		if not player.is_connected("mana_changed", cb_mp):
 			player.connect("mana_changed", cb_mp)
+	if player.has_signal("guard_changed"):
+		var cb_guard: Callable = _on_p1_guard_changed if slot == 1 else _on_p2_guard_changed
+		if not player.is_connected("guard_changed", cb_guard):
+			player.connect("guard_changed", cb_guard)
 	if player.has_signal("player_damaged"):
 		# Si P1 prend un coup, c'est le combo de P2 qui augmente (et inversement)
 		var cb_dmg: Callable = _on_p1_damaged if slot == 1 else _on_p2_damaged
@@ -199,6 +205,29 @@ func _on_p1_mana_changed(current: int, maximum: int) -> void:
 func _on_p2_mana_changed(current: int, maximum: int) -> void:
 	p2_mp_bar.max_value = maxf(1.0, float(maximum))
 	p2_mp_bar.value = clampf(float(current), 0.0, p2_mp_bar.max_value)
+
+
+func _on_p1_guard_changed(current: float, maximum: float) -> void:
+	_update_guard_bar(p1_guard_bar, current, maximum)
+
+
+func _on_p2_guard_changed(current: float, maximum: float) -> void:
+	_update_guard_bar(p2_guard_bar, current, maximum)
+
+
+func _update_guard_bar(bar: ProgressBar, current: float, maximum: float) -> void:
+	if bar == null:
+		return
+	var safe_max: float = maxf(1.0, maximum)
+	bar.max_value = safe_max
+	bar.value = clampf(current, 0.0, safe_max)
+	var ratio: float = bar.value / safe_max
+	if ratio <= 0.01:
+		bar.modulate = Color(1.0, 0.3, 0.8, 1.0)
+	elif ratio <= 0.35:
+		bar.modulate = Color(1.0, 0.68, 0.28, 1.0)
+	else:
+		bar.modulate = Color.WHITE
 
 
 func _on_p1_damaged(_amount: int) -> void:

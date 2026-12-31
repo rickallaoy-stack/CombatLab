@@ -19,6 +19,7 @@ is_projectile = false
 projectile_speed = 520.0
 knockback = Vector2(420, 260)
 guard_knockback_ratio = 0.5
+guard_damage = 35.0
 causes_knockdown = true
 knockdown_duration = 0.75
 hitstop_duration = 0.06

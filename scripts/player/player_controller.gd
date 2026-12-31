@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal health_changed(current: int, maximum: int)
 signal mana_changed(current: int, maximum: int)
+signal guard_changed(current: float, maximum: float)
 signal attack_started(attack_name: String)
 signal player_damaged(amount: int)
 signal player_knocked_out(player_id: int)
@@ -22,7 +23,7 @@ const SFX_GUARD: AudioStream = preload("res://assets/sounds/guard_block.wav")
 const SFX_SPECIAL: AudioStream = preload("res://assets/sounds/special_cast.wav")
 const SFX_KO: AudioStream = preload("res://assets/sounds/ko_impact.wav")
 
-enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD }
+enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD, STUNNED, GRAB, GRAB_WHIFF, THROW, THROWN }
 
 @export var player_id: int = 1
 @export var character_data: CharacterData
@@ -45,6 +46,23 @@ enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD }
 @export var default_knockdown_duration: float = 0.75
 @export var getup_invuln_duration: float = 0.6
 
+@export_group("Garde Semi-Auto")
+@export var guard_max: float = 100.0
+@export var guard_regen_delay: float = 1.5
+@export var guard_regen_rate: float = 28.0
+@export var guard_break_stun_duration: float = 1.0
+@export var guard_blockstun_duration: float = 0.22
+
+@export_group("Grab & Projection")
+@export var grab_range: float = 68.0
+@export var grab_depth_tolerance: float = 28.0
+@export var grab_damage: int = 12
+@export var grab_hold_duration: float = 0.35
+@export var grab_whiff_recovery: float = 0.5
+@export var grab_throw_recovery: float = 0.25
+@export var grab_throw_force: Vector2 = Vector2(460.0, 290.0)
+@export var grab_knockdown_duration: float = 0.85
+
 @onready var shadow: Sprite2D = $Shadow
 @onready var visual_root: Node2D = $VisualRoot
 @onready var animated_sprite: AnimatedSprite2D = $VisualRoot/AnimatedSprite2D
@@ -56,12 +74,16 @@ enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD }
 
 var hp: int = 100
 var mp: int = 100
+var guard_gauge: float = 100.0
 var z_pos: float = 0.0
 var facing: int = 1
 
 var is_attacking: bool:
 	get:
-		return state in [State.ATTACK, State.HIT, State.KNOCKDOWN, State.GETUP, State.KO, State.GUARD]
+		return state in [
+			State.ATTACK, State.HIT, State.KNOCKDOWN, State.GETUP, State.KO,
+			State.GUARD, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN
+		]
 
 var is_invulnerable: bool:
 	get:
@@ -77,6 +99,7 @@ var is_running: bool = false
 var special_window: float = 0.0
 var state: State = State.NORMAL
 var is_leaping: bool = false
+var controls_locked: bool = false
 
 # Étape du combo (système Personne A)
 var combo_step: int = 0
@@ -92,7 +115,15 @@ var _invuln_timer: float = 0.0
 var _invuln_blink_time: float = 0.0
 var _hit_flash_timer: float = 0.0
 var _hit_flash_color: Color = Color(2.3, 2.3, 2.3, 1.0)
-var controls_locked: bool = false
+
+var _guard_blockstun_timer: float = 0.0
+var _guard_regen_delay_timer: float = 0.0
+var _stun_timer: float = 0.0
+var _stun_shake_time: float = 0.0
+
+var _grab_timer: float = 0.0
+var _grab_target: PlayerController
+var _grabber: PlayerController
 
 
 func _ready() -> void:
@@ -100,6 +131,7 @@ func _ready() -> void:
 		_load_stats_from_character_data(character_data)
 	hp = max_hp
 	mp = max_mp
+	guard_gauge = guard_max
 	facing = 1 if player_id == 1 else -1
 	_apply_facing()
 	animated_sprite.modulate = Color.WHITE
@@ -112,6 +144,7 @@ func _ready() -> void:
 
 	health_changed.emit(hp, max_hp)
 	mana_changed.emit(mp, max_mp)
+	guard_changed.emit(guard_gauge, guard_max)
 
 
 func apply_character_data(data: CharacterData) -> void:
@@ -121,6 +154,7 @@ func apply_character_data(data: CharacterData) -> void:
 	_load_stats_from_character_data(data)
 	hp = max_hp
 	mp = max_mp
+	guard_gauge = guard_max
 	if data.sprite_frames != null and animated_sprite != null:
 		animated_sprite.sprite_frames = data.sprite_frames
 		_play_anim(&"idle")
@@ -128,6 +162,7 @@ func apply_character_data(data: CharacterData) -> void:
 		_charge_aura.call("set_aura_color", data.aura_color)
 	health_changed.emit(hp, max_hp)
 	mana_changed.emit(mp, max_mp)
+	guard_changed.emit(guard_gauge, guard_max)
 
 
 func _load_stats_from_character_data(data: CharacterData) -> void:
@@ -143,6 +178,19 @@ func _load_stats_from_character_data(data: CharacterData) -> void:
 	knockback_friction = data.knockback_friction
 	default_knockdown_duration = data.default_knockdown_duration
 	getup_invuln_duration = data.getup_invuln_duration
+	guard_max = data.guard_max
+	guard_regen_delay = data.guard_regen_delay
+	guard_regen_rate = data.guard_regen_rate
+	guard_break_stun_duration = data.guard_break_stun_duration
+	guard_blockstun_duration = data.guard_blockstun_duration
+	grab_range = data.grab_range
+	grab_depth_tolerance = data.grab_depth_tolerance
+	grab_damage = data.grab_damage
+	grab_hold_duration = data.grab_hold_duration
+	grab_whiff_recovery = data.grab_whiff_recovery
+	grab_throw_recovery = data.grab_throw_recovery
+	grab_throw_force = data.grab_throw_force
+	grab_knockdown_duration = data.grab_knockdown_duration
 
 
 func set_controls_locked(locked: bool) -> void:
@@ -160,17 +208,71 @@ func _physics_process(delta: float) -> void:
 	hitbox.monitoring = true
 	if _dust_cooldown > 0.0:
 		_dust_cooldown = maxf(0.0, _dust_cooldown - delta)
+	_update_guard_and_stun(delta)
+	_update_grab_states(delta)
 	_update_knockdown_and_invuln(delta)
 	if controls_locked:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
-	_guard()
 	_move(delta)
 	_jump(delta)
 	_charge(delta)
 	_attack(delta)
 	_update_animation()
+
+
+func _update_guard_and_stun(delta: float) -> void:
+	if state == State.GUARD:
+		_guard_blockstun_timer = maxf(0.0, _guard_blockstun_timer - delta)
+		if _guard_blockstun_timer <= 0.0:
+			state = State.NORMAL
+
+	if state == State.STUNNED:
+		_stun_timer = maxf(0.0, _stun_timer - delta)
+		_stun_shake_time += delta
+		visual_root.position.x = sin(_stun_shake_time * 42.0) * 3.5
+		if _hit_flash_timer <= 0.0:
+			var pulse: float = 0.72 + 0.28 * sin(_stun_shake_time * 18.0)
+			animated_sprite.modulate = Color(1.0, pulse, 1.0, 1.0)
+		if _stun_timer <= 0.0:
+			visual_root.position.x = 0.0
+			animated_sprite.modulate = Color.WHITE
+			guard_gauge = guard_max
+			guard_changed.emit(guard_gauge, guard_max)
+			state = State.NORMAL
+		return
+
+	if _guard_regen_delay_timer > 0.0:
+		_guard_regen_delay_timer = maxf(0.0, _guard_regen_delay_timer - delta)
+	elif guard_gauge < guard_max and state != State.KO:
+		guard_gauge = minf(guard_max, guard_gauge + guard_regen_rate * delta)
+		guard_changed.emit(guard_gauge, guard_max)
+
+
+func _update_grab_states(delta: float) -> void:
+	if state == State.GRAB:
+		_grab_timer = maxf(0.0, _grab_timer - delta)
+		if _grab_target != null and is_instance_valid(_grab_target) and _grab_target.state == State.THROWN:
+			_grab_target.global_position = global_position + Vector2(float(facing) * 38.0, 0.0)
+		else:
+			_grab_target = null
+			state = State.NORMAL
+			return
+		if _grab_timer <= 0.0:
+			_execute_throw()
+	elif state == State.GRAB_WHIFF:
+		_grab_timer = maxf(0.0, _grab_timer - delta)
+		if _grab_timer <= 0.0:
+			state = State.NORMAL
+	elif state == State.THROW:
+		_grab_timer = maxf(0.0, _grab_timer - delta)
+		if _grab_timer <= 0.0:
+			state = State.NORMAL
+	elif state == State.THROWN:
+		if _grabber == null or not is_instance_valid(_grabber) or _grabber.state != State.GRAB:
+			_grabber = null
+			state = State.NORMAL
 
 
 func _update_knockdown_and_invuln(delta: float) -> void:
@@ -182,7 +284,7 @@ func _update_knockdown_and_invuln(delta: float) -> void:
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
 		animated_sprite.modulate = _hit_flash_color
-		if _hit_flash_timer <= 0.0 and _invuln_timer <= 0.0:
+		if _hit_flash_timer <= 0.0 and _invuln_timer <= 0.0 and state != State.STUNNED:
 			animated_sprite.modulate = Color.WHITE
 		return
 
@@ -212,11 +314,20 @@ func _finish_getup() -> void:
 
 
 func _move(delta: float) -> void:
-	# Applique le recul (knockback) en priorité pendant HIT / KNOCKDOWN / KO / GUARD / GETUP
-	if state in [State.HIT, State.KNOCKDOWN, State.GETUP, State.KO]:
+	if state in [State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN]:
+		velocity = Vector2.ZERO
+		is_running = false
+		_was_running = false
+		if state != State.THROWN:
+			move_and_slide()
+		return
+
+	# Applique le recul (knockback) pendant HIT / KNOCKDOWN / GETUP / KO / STUNNED / GUARD
+	if state in [State.HIT, State.KNOCKDOWN, State.GETUP, State.KO, State.STUNNED]:
 		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
 		velocity = _knockback_velocity
 		move_and_slide()
+		is_running = false
 		_was_running = false
 		return
 
@@ -224,6 +335,7 @@ func _move(delta: float) -> void:
 		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * 1.4 * delta)
 		velocity = _knockback_velocity
 		move_and_slide()
+		is_running = false
 		_was_running = false
 		return
 
@@ -237,10 +349,13 @@ func _move(delta: float) -> void:
 
 	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
 
-	var stick: Vector2 = Vector2(
-		Input.get_joy_axis(player_id - 1, JOY_AXIS_LEFT_X),
-		Input.get_joy_axis(player_id - 1, JOY_AXIS_LEFT_Y)
-	)
+	var joy_dev: int = ControlsConfig.get_player_device(player_id)
+	var stick: Vector2 = Vector2.ZERO
+	if joy_dev >= 0:
+		stick = Vector2(
+			Input.get_joy_axis(joy_dev, JOY_AXIS_LEFT_X),
+			Input.get_joy_axis(joy_dev, JOY_AXIS_LEFT_Y)
+		)
 	var run_action: StringName = get_input_action("run")
 	var run_pressed: bool = InputMap.has_action(run_action) and Input.is_action_pressed(run_action)
 	is_running = direction != Vector2.ZERO and (stick.length() > 0.8 or run_pressed)
@@ -315,7 +430,7 @@ func _charge(delta: float) -> void:
 		mana_changed.emit(mp, max_mp)
 
 
-# Attaque combo 3 coups + Spécial Kamehameha (H direct OU Charge + F)
+# Attaque combo 3 coups + Grab (Bas + Attaque hors combo) + Spécial Kamehameha (H/R1 ou Charge + Attaque)
 func _attack(delta: float) -> void:
 	if is_charging:
 		special_window = 2.0
@@ -347,81 +462,236 @@ func _attack(delta: float) -> void:
 
 	if state == State.ATTACK:
 		combo_queued = combo_step > 0
-	elif not is_attacking:
-		_set_charge_aura(false)
-		state = State.ATTACK
-		combo_queued = false
-		if special_window > 0.0 and mp >= sp_cost:
-			special_window = 0.0
-			combo_step = 0
-			mp -= sp_cost
-			mana_changed.emit(mp, max_mp)
-			_play_anim(sp_anim)
-			attack_started.emit(String(sp_anim))
-			_play_sfx(sp_sfx)
-			_shoot(sp_atk)
-		else:
-			combo_step = 1
-			var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
-			var anim1: StringName = atk1.animation_name if atk1 != null else &"attack1"
-			var dmg1: int = atk1.damage if atk1 != null else 8
-			var sfx1: AudioStream = atk1.sfx if (atk1 != null and atk1.sfx != null) else SFX_PUNCH_LIGHT
-			_play_anim(anim1)
-			attack_started.emit(String(anim1))
-			_play_sfx(sfx1)
-			_punch(atk1, dmg1)
-
-
-func _guard() -> void:
-	var wants_guard: bool = Input.is_action_pressed(get_input_action("defend")) and z_pos == 0.0
-	if wants_guard and state == State.NORMAL:
-		state = State.GUARD
-		_play_anim(&"guard")
-	elif not wants_guard and state == State.GUARD:
-		state = State.NORMAL
-
-
-# Gestion des dégâts, recul (knockback), mise au sol (knockdown), garde, VFX et KO
-func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
-	if hp <= 0 or is_invulnerable:
 		return
-	var blocked: bool = (state == State.GUARD)
-	var final_dmg: int = maxi(1, int(round(float(amount) * 0.25))) if blocked else amount
-	hp = maxi(hp - final_dmg, 0)
-	health_changed.emit(hp, max_hp)
-	player_damaged.emit(final_dmg)
+
+	if is_attacking:
+		return
+
+	# Grab : Bas maintenu + Attaque, UNIQUEMENT hors combo (state == NORMAL) et au sol
+	var holding_down: bool = Input.is_action_pressed(get_input_action("move_down"))
+	if holding_down and state == State.NORMAL and z_pos <= 0.0:
+		_try_grab()
+		return
+
+	_set_charge_aura(false)
+	state = State.ATTACK
+	combo_queued = false
+	if special_window > 0.0 and mp >= sp_cost:
+		special_window = 0.0
+		combo_step = 0
+		mp -= sp_cost
+		mana_changed.emit(mp, max_mp)
+		_play_anim(sp_anim)
+		attack_started.emit(String(sp_anim))
+		_play_sfx(sp_sfx)
+		_shoot(sp_atk)
+	else:
+		combo_step = 1
+		var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
+		var anim1: StringName = atk1.animation_name if atk1 != null else &"attack1"
+		var dmg1: int = atk1.damage if atk1 != null else 8
+		var sfx1: AudioStream = atk1.sfx if (atk1 != null and atk1.sfx != null) else SFX_PUNCH_LIGHT
+		_play_anim(anim1)
+		attack_started.emit(String(anim1))
+		_play_sfx(sfx1)
+		_punch(atk1, dmg1)
+
+
+func _try_grab() -> void:
+	_set_charge_aura(false)
+	combo_step = 0
+	combo_queued = false
+	is_running = false
+	velocity = Vector2.ZERO
+
+	var target: PlayerController = _find_grab_target()
+	if target == null:
+		state = State.GRAB_WHIFF
+		_grab_timer = grab_whiff_recovery
+		_play_anim_fallback(&"grab_whiff", &"attack1")
+		attack_started.emit("grab_whiff")
+		_play_sfx(SFX_PUNCH_LIGHT)
+		_spawn_floating_text("MISS", Color(0.75, 0.78, 0.86, 0.9), 0.88)
+		return
+
+	_grab_target = target
+	state = State.GRAB
+	_grab_timer = grab_hold_duration
+	_play_anim_fallback(&"grab", &"attack1")
+	attack_started.emit("grab")
+	_play_sfx(SFX_PUNCH_LIGHT)
+	_spawn_floating_text("GRAB!", Color(1.0, 0.68, 0.24, 1.0), 1.15)
+	target.enter_thrown_state(self)
+
+
+func _find_grab_target() -> PlayerController:
+	var best_target: PlayerController
+	var best_dist: float = INF
+	for node: Node in get_tree().get_nodes_in_group("players"):
+		if node == self or not (node is PlayerController):
+			continue
+		var cand: PlayerController = node as PlayerController
+		if cand.hp <= 0 or cand.is_invulnerable or cand.state == State.THROWN:
+			continue
+		if cand.z_pos > 36.0:
+			continue
+		var dy: float = absf(cand.global_position.y - global_position.y)
+		if dy > grab_depth_tolerance:
+			continue
+		var forward_dx: float = (cand.global_position.x - global_position.x) * float(facing)
+		if forward_dx < -14.0 or forward_dx > grab_range:
+			continue
+		if absf(forward_dx) < best_dist:
+			best_dist = absf(forward_dx)
+			best_target = cand
+	return best_target
+
+
+func _execute_throw() -> void:
+	var target: PlayerController = _grab_target
+	_grab_target = null
+	state = State.THROW
+	_grab_timer = grab_throw_recovery
+	_play_anim_fallback(&"throw", &"attack3")
+	attack_started.emit("throw")
+	_play_sfx(SFX_HIT_HEAVY)
+
+	if target != null and is_instance_valid(target):
+		target.release_from_throw(grab_damage, facing, grab_throw_force, grab_knockdown_duration)
+
+
+func enter_thrown_state(grabber_node: PlayerController) -> void:
+	_release_held_target_if_any()
+	_set_charge_aura(false)
+	_grabber = grabber_node
+	state = State.THROWN
+	is_running = false
+	is_leaping = false
+	combo_step = 0
+	combo_queued = false
+	velocity = Vector2.ZERO
+	_knockback_velocity = Vector2.ZERO
+	z_pos = 0.0
+	z_velocity = 0.0
+	visual_root.position = Vector2.ZERO
+	facing = -grabber_node.facing
+	_apply_facing()
+	global_position = grabber_node.global_position + Vector2(float(grabber_node.facing) * 38.0, 0.0)
+	_play_anim_fallback(&"thrown", &"hit")
+
+
+func release_from_throw(damage_amount: int, throw_dir: int, force: Vector2, kd_dur: float) -> void:
+	_grabber = null
+	state = State.NORMAL
+	var hit_info: Dictionary = {
+		"direction": throw_dir,
+		"knockback": force,
+		"causes_knockdown": true,
+		"knockdown_duration": kd_dur,
+		"hitstop_duration": 0.06,
+		"unblockable": true,
+	}
+	take_damage(damage_amount, hit_info)
+
+
+func _release_held_target_if_any() -> void:
+	if _grab_target != null and is_instance_valid(_grab_target):
+		if _grab_target.state == State.THROWN:
+			_grab_target._grabber = null
+			_grab_target.state = State.NORMAL
+	_grab_target = null
+
+
+# Garde semi-auto sans bouton :
+# Au sol + tourné vers l'attaquant + immobile / recul / marche lente (pas course, attaque, saut, charge, hit, au sol, étourdi)
+func _can_auto_guard(hit_dir: int) -> bool:
+	if z_pos > 0.0:
+		return false
+	if is_running:
+		return false
+	if guard_gauge <= 0.0:
+		return false
+	if state != State.NORMAL and state != State.GUARD:
+		return false
+	# hit_dir = sens dans lequel le coup voyage : +1 vers la droite -> défenseur doit regarder à gauche (-1)
+	return hit_dir == -facing
+
+
+# Gestion des dégâts, garde semi-auto, brise-garde, recul (knockback), mise au sol, VFX et KO
+func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
+	if hp <= 0 or is_invulnerable or state == State.THROWN:
+		return
+
+	_release_held_target_if_any()
 
 	var hit_dir: int = int(hit_info.get("direction", -facing))
 	if hit_dir == 0:
 		hit_dir = -facing
 	var kb: Vector2 = hit_info.get("knockback", Vector2(140.0, 0.0)) as Vector2
 	var guard_kb_ratio: float = float(hit_info.get("guard_knockback_ratio", 0.45))
+	var guard_dmg: float = float(hit_info.get("guard_damage", 20.0))
 	var causes_kd: bool = bool(hit_info.get("causes_knockdown", false))
 	var kd_duration: float = float(hit_info.get("knockdown_duration", default_knockdown_duration))
 	var hitstop_dur: float = float(hit_info.get("hitstop_duration", 0.045))
+	var unblockable: bool = bool(hit_info.get("unblockable", false))
 
+	var blocked: bool = (not unblockable) and _can_auto_guard(hit_dir)
 	if blocked:
+		_guard_regen_delay_timer = guard_regen_delay
+		guard_gauge = maxf(0.0, guard_gauge - guard_dmg)
+		guard_changed.emit(guard_gauge, guard_max)
+
+		# Jauge à zéro -> GARDE BRISÉE (étourdi 1 s)
+		if guard_gauge <= 0.0:
+			_set_charge_aura(false)
+			state = State.STUNNED
+			_stun_timer = guard_break_stun_duration
+			_stun_shake_time = 0.0
+			_knockback_velocity = Vector2(float(hit_dir) * kb.x * 0.7, 0.0)
+			_hit_flash_timer = 0.14
+			_hit_flash_color = Color(2.2, 0.65, 2.2, 1.0)
+			_trigger_impact_juice(0.085, 8.2)
+			_play_sfx(SFX_HIT_HEAVY)
+			_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -48.0))
+			_spawn_floating_text("GUARD BREAK!", Color(1.0, 0.32, 0.86, 1.0), 1.35)
+			_play_anim(&"hit")
+			return
+
+		# Blocage réussi
+		var chip_dmg: int = maxi(1, int(round(float(amount) * 0.2)))
+		hp = maxi(hp - chip_dmg, 1) # Un blocage réussi ne met jamais K.O. tant que la garde tient
+		health_changed.emit(hp, max_hp)
+		state = State.GUARD
+		_guard_blockstun_timer = guard_blockstun_duration
 		_knockback_velocity = Vector2(float(hit_dir) * kb.x * guard_kb_ratio, 0.0)
 		_hit_flash_timer = 0.055
 		_hit_flash_color = Color(0.75, 1.35, 1.75, 1.0)
 		_trigger_impact_juice(minf(hitstop_dur * 0.65, 0.032), 2.8)
 		_play_sfx(SFX_GUARD)
+		_play_anim(&"guard")
 		_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -48.0))
 		_spawn_floating_text("BLOCK!", Color(0.45, 0.88, 1.0, 1.0), 1.08)
+		return
+
+	# Coup non bloqué
+	visual_root.position.x = 0.0
+	hp = maxi(hp - amount, 0)
+	health_changed.emit(hp, max_hp)
+	player_damaged.emit(amount)
+
+	_set_charge_aura(false)
+	_hit_flash_timer = 0.075
+	_hit_flash_color = Color(2.3, 2.3, 2.3, 1.0)
+	_knockback_velocity = Vector2(float(hit_dir) * kb.x, 0.0)
+	if kb.y > 0.0:
+		z_velocity = maxf(z_velocity, kb.y)
+	_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
+	if hp == 0:
+		_spawn_floating_text("K.O.!", Color(1.0, 0.28, 0.24, 1.0), 1.45)
+	elif causes_kd or amount >= 12:
+		_spawn_floating_text("-%d!" % amount, Color(1.0, 0.56, 0.2, 1.0), 1.3)
 	else:
-		_set_charge_aura(false)
-		_hit_flash_timer = 0.075
-		_hit_flash_color = Color(2.3, 2.3, 2.3, 1.0)
-		_knockback_velocity = Vector2(float(hit_dir) * kb.x, 0.0)
-		if kb.y > 0.0:
-			z_velocity = maxf(z_velocity, kb.y)
-		_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
-		if hp == 0:
-			_spawn_floating_text("K.O.!", Color(1.0, 0.28, 0.24, 1.0), 1.45)
-		elif causes_kd or final_dmg >= 12:
-			_spawn_floating_text("-%d!" % final_dmg, Color(1.0, 0.56, 0.2, 1.0), 1.3)
-		else:
-			_spawn_floating_text("-%d" % final_dmg, Color(1.0, 0.88, 0.3, 1.0), 1.05)
+		_spawn_floating_text("-%d" % amount, Color(1.0, 0.88, 0.3, 1.0), 1.05)
 
 	if hp == 0:
 		state = State.KO
@@ -432,9 +702,9 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 		_play_sfx(SFX_KO)
 		_play_anim(&"knockdown")
 		player_knocked_out.emit(player_id)
-	elif not blocked:
+	else:
 		is_leaping = false
-		var shake_amp: float = 6.8 if (causes_kd or final_dmg >= 12) else 4.2
+		var shake_amp: float = 6.8 if (causes_kd or amount >= 12) else 4.2
 		_trigger_impact_juice(hitstop_dur, shake_amp)
 		if causes_kd:
 			state = State.KNOCKDOWN
@@ -459,6 +729,7 @@ func _punch(atk_data: AttackData, fallback_damage: int) -> void:
 		"direction": facing,
 		"knockback": atk_data.knockback if atk_data != null else Vector2(140.0, 0.0),
 		"guard_knockback_ratio": atk_data.guard_knockback_ratio if atk_data != null else 0.45,
+		"guard_damage": atk_data.guard_damage if atk_data != null else (35.0 if combo_step >= 3 else 20.0),
 		"causes_knockdown": atk_data.causes_knockdown if atk_data != null else (combo_step >= 3),
 		"knockdown_duration": atk_data.knockdown_duration if atk_data != null else default_knockdown_duration,
 		"hitstop_duration": atk_data.hitstop_duration if atk_data != null else (0.06 if combo_step >= 3 else 0.045),
@@ -507,6 +778,13 @@ func _play_anim(anim_name: StringName) -> void:
 		animated_sprite.play(anim_name)
 
 
+func _play_anim_fallback(primary: StringName, fallback: StringName) -> void:
+	if animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(primary):
+		animated_sprite.play(primary)
+	elif animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(fallback):
+		animated_sprite.play(fallback)
+
+
 func get_input_action(base_name: String) -> StringName:
 	return StringName("%s_p%d" % [base_name, player_id])
 
@@ -517,7 +795,7 @@ func _apply_facing() -> void:
 
 
 func _on_animation_finished() -> void:
-	if state == State.KO or state == State.GUARD or state == State.KNOCKDOWN:
+	if state in [State.KO, State.GUARD, State.KNOCKDOWN, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN]:
 		return
 	if state == State.GETUP:
 		_finish_getup()
@@ -554,6 +832,7 @@ func _shoot(sp_atk: AttackData = null) -> void:
 			n2d.set("speed", sp_atk.projectile_speed)
 			n2d.set("knockback", sp_atk.knockback)
 			n2d.set("guard_knockback_ratio", sp_atk.guard_knockback_ratio)
+			n2d.set("guard_damage", sp_atk.guard_damage)
 			n2d.set("causes_knockdown", sp_atk.causes_knockdown)
 			n2d.set("knockdown_duration", sp_atk.knockdown_duration)
 			n2d.set("hitstop_duration", sp_atk.hitstop_duration)

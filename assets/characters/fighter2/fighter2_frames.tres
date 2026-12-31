@@ -493,4 +493,51 @@ animations = [{
 "loop": true,
 "name": &"walk",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("a02")
+}, {
+"duration": 1.2,
+"texture": ExtResource("a03")
+}],
+"loop": false,
+"name": &"grab",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 0.8,
+"texture": ExtResource("a02")
+}, {
+"duration": 1.5,
+"texture": ExtResource("i0")
+}],
+"loop": false,
+"name": &"grab_whiff",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("a08")
+}, {
+"duration": 1.1,
+"texture": ExtResource("a09")
+}, {
+"duration": 0.8,
+"texture": ExtResource("a10")
+}],
+"loop": false,
+"name": &"throw",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("h0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("h1")
+}],
+"loop": true,
+"name": &"thrown",
+"speed": 8.0
 }]

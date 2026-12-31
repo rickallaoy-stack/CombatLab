@@ -563,4 +563,51 @@ animations = [{
 "loop": 1,
 "name": &"walk",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": SubResource("a_combo_0")
+}, {
+"duration": 1.2,
+"texture": SubResource("a_combo_1")
+}],
+"loop": 0,
+"name": &"grab",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 0.8,
+"texture": SubResource("a_combo_0")
+}, {
+"duration": 1.5,
+"texture": SubResource("a_combo_5")
+}],
+"loop": 0,
+"name": &"grab_whiff",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": SubResource("a_combo_3")
+}, {
+"duration": 1.1,
+"texture": SubResource("a_combo_4")
+}, {
+"duration": 0.8,
+"texture": SubResource("a_combo_5")
+}],
+"loop": 0,
+"name": &"throw",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a_hit_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("a_hit_1")
+}],
+"loop": 1,
+"name": &"thrown",
+"speed": 8.0
 }]

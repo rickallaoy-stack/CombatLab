@@ -39,6 +39,23 @@ extends Resource
 @export var default_knockdown_duration: float = 0.75
 @export var getup_invuln_duration: float = 0.6
 
+@export_group("Garde Semi-Auto")
+@export var guard_max: float = 100.0
+@export var guard_regen_delay: float = 1.5
+@export var guard_regen_rate: float = 28.0
+@export var guard_break_stun_duration: float = 1.0
+@export var guard_blockstun_duration: float = 0.22
+
+@export_group("Grab & Projection")
+@export var grab_range: float = 68.0
+@export var grab_depth_tolerance: float = 28.0
+@export var grab_damage: int = 12
+@export var grab_hold_duration: float = 0.35
+@export var grab_whiff_recovery: float = 0.5
+@export var grab_throw_recovery: float = 0.25
+@export var grab_throw_force: Vector2 = Vector2(460.0, 290.0)
+@export var grab_knockdown_duration: float = 0.85
+
 @export_group("Coups & Techniques (Move List)")
 @export var combo_attacks: Array[AttackData] = []
 @export var special_attacks: Array[AttackData] = []

@@ -6,15 +6,14 @@ const DEVICE_ALL: int = -1
 
 const ACTIONS: Array[Dictionary] = [
 	{"id": "move_up", "label": "Haut"},
-	{"id": "move_down", "label": "Bas"},
+	{"id": "move_down", "label": "Bas (maintenu + Attaque = Grab)"},
 	{"id": "move_left", "label": "Gauche"},
 	{"id": "move_right", "label": "Droite"},
 	{"id": "jump", "label": "Saut / Saut Boosté (×2)"},
 	{"id": "run", "label": "Course"},
-	{"id": "attack", "label": "Attaque (Combo ×3)"},
-	{"id": "defend", "label": "Défense / Garde"},
-	{"id": "charge", "label": "Charge MP"},
-	{"id": "special", "label": "Coup Spécial Ki"},
+	{"id": "attack", "label": "Attaque (Combo ×3) / Grab (Bas+Att.)"},
+	{"id": "charge", "label": "Charge MP (Charge+Att. = Blast)"},
+	{"id": "special", "label": "Coup Spécial Ki (raccourci)"},
 ]
 
 static var _loaded: bool = false
