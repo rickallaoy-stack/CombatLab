@@ -39,6 +39,7 @@ func show_winner(winner_id: int) -> void:
 	panel.scale = Vector2(0.85, 0.85)
 	modulate = Color(1.0, 1.0, 1.0, 0.0)
 	var tween: Tween = create_tween().set_parallel(true)
+	tween.set_ignore_time_scale(true)
 	tween.tween_property(self, "modulate:a", 1.0, 0.28)
 	tween.tween_property(panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -49,6 +50,7 @@ func _play_click() -> void:
 
 
 func _on_rematch_pressed() -> void:
+	Engine.time_scale = 1.0
 	_play_click()
 	rematch_requested.emit()
 	if rematch_requested.get_connections().is_empty():
@@ -56,6 +58,7 @@ func _on_rematch_pressed() -> void:
 
 
 func _on_menu_pressed() -> void:
+	Engine.time_scale = 1.0
 	_play_click()
 	main_menu_requested.emit()
 	if main_menu_requested.get_connections().is_empty() and ResourceLoader.exists(main_menu_scene_path):

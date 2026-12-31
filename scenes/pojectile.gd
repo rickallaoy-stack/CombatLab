@@ -10,6 +10,7 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 @export var guard_knockback_ratio: float = 0.5
 @export var causes_knockdown: bool = false
 @export var knockdown_duration: float = 0.75
+@export var hitstop_duration: float = 0.055
 
 var direction: int = 1
 var shooter: Node
@@ -54,6 +55,7 @@ func _on_area_entered(hit_area: Area2D) -> void:
 			"guard_knockback_ratio": guard_knockback_ratio,
 			"causes_knockdown": causes_knockdown,
 			"knockdown_duration": knockdown_duration,
+			"hitstop_duration": hitstop_duration,
 		}
 		target.call("take_damage", damage, hit_info)
 		_spawn_impact()

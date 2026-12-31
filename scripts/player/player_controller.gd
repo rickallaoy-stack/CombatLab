@@ -90,6 +90,9 @@ var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockdown_timer: float = 0.0
 var _invuln_timer: float = 0.0
 var _invuln_blink_time: float = 0.0
+var _hit_flash_timer: float = 0.0
+var _hit_flash_color: Color = Color(2.3, 2.3, 2.3, 1.0)
+var controls_locked: bool = false
 
 
 func _ready() -> void:
@@ -142,11 +145,26 @@ func _load_stats_from_character_data(data: CharacterData) -> void:
 	getup_invuln_duration = data.getup_invuln_duration
 
 
+func set_controls_locked(locked: bool) -> void:
+	controls_locked = locked
+	if locked:
+		_set_charge_aura(false)
+		if state in [State.CHARGE, State.GUARD]:
+			state = State.NORMAL
+		velocity = Vector2.ZERO
+		is_running = false
+		_play_anim(&"idle")
+
+
 func _physics_process(delta: float) -> void:
 	hitbox.monitoring = true
 	if _dust_cooldown > 0.0:
 		_dust_cooldown = maxf(0.0, _dust_cooldown - delta)
 	_update_knockdown_and_invuln(delta)
+	if controls_locked:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
 	_guard()
 	_move(delta)
 	_jump(delta)
@@ -160,6 +178,13 @@ func _update_knockdown_and_invuln(delta: float) -> void:
 		_knockdown_timer = maxf(0.0, _knockdown_timer - delta)
 		if _knockdown_timer <= 0.0:
 			_start_getup()
+
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		animated_sprite.modulate = _hit_flash_color
+		if _hit_flash_timer <= 0.0 and _invuln_timer <= 0.0:
+			animated_sprite.modulate = Color.WHITE
+		return
 
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
@@ -373,19 +398,30 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 	var guard_kb_ratio: float = float(hit_info.get("guard_knockback_ratio", 0.45))
 	var causes_kd: bool = bool(hit_info.get("causes_knockdown", false))
 	var kd_duration: float = float(hit_info.get("knockdown_duration", default_knockdown_duration))
+	var hitstop_dur: float = float(hit_info.get("hitstop_duration", 0.045))
 
 	if blocked:
 		_knockback_velocity = Vector2(float(hit_dir) * kb.x * guard_kb_ratio, 0.0)
+		_hit_flash_timer = 0.055
+		_hit_flash_color = Color(0.75, 1.35, 1.75, 1.0)
+		_trigger_impact_juice(minf(hitstop_dur * 0.65, 0.032), 2.8)
 		_play_sfx(SFX_GUARD)
 		_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -48.0))
-		_spawn_floating_text("BLOCK!", Color(0.45, 0.88, 1.0, 1.0))
+		_spawn_floating_text("BLOCK!", Color(0.45, 0.88, 1.0, 1.0), 1.08)
 	else:
 		_set_charge_aura(false)
+		_hit_flash_timer = 0.075
+		_hit_flash_color = Color(2.3, 2.3, 2.3, 1.0)
 		_knockback_velocity = Vector2(float(hit_dir) * kb.x, 0.0)
 		if kb.y > 0.0:
 			z_velocity = maxf(z_velocity, kb.y)
 		_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
-		_spawn_floating_text("-%d" % final_dmg, Color(1.0, 0.86, 0.28, 1.0))
+		if hp == 0:
+			_spawn_floating_text("K.O.!", Color(1.0, 0.28, 0.24, 1.0), 1.45)
+		elif causes_kd or final_dmg >= 12:
+			_spawn_floating_text("-%d!" % final_dmg, Color(1.0, 0.56, 0.2, 1.0), 1.3)
+		else:
+			_spawn_floating_text("-%d" % final_dmg, Color(1.0, 0.88, 0.3, 1.0), 1.05)
 
 	if hp == 0:
 		state = State.KO
@@ -398,6 +434,8 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 		player_knocked_out.emit(player_id)
 	elif not blocked:
 		is_leaping = false
+		var shake_amp: float = 6.8 if (causes_kd or final_dmg >= 12) else 4.2
+		_trigger_impact_juice(hitstop_dur, shake_amp)
 		if causes_kd:
 			state = State.KNOCKDOWN
 			_knockdown_timer = kd_duration
@@ -409,6 +447,12 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 			_play_anim(&"hit")
 
 
+func _trigger_impact_juice(hitstop_dur: float, shake_amp: float) -> void:
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("trigger_hitstop"):
+		cam.call("trigger_hitstop", hitstop_dur, shake_amp)
+
+
 func _punch(atk_data: AttackData, fallback_damage: int) -> void:
 	var damage_amount: int = atk_data.damage if atk_data != null else fallback_damage
 	var hit_info: Dictionary = {
@@ -417,6 +461,7 @@ func _punch(atk_data: AttackData, fallback_damage: int) -> void:
 		"guard_knockback_ratio": atk_data.guard_knockback_ratio if atk_data != null else 0.45,
 		"causes_knockdown": atk_data.causes_knockdown if atk_data != null else (combo_step >= 3),
 		"knockdown_duration": atk_data.knockdown_duration if atk_data != null else default_knockdown_duration,
+		"hitstop_duration": atk_data.hitstop_duration if atk_data != null else (0.06 if combo_step >= 3 else 0.045),
 	}
 	var hit_targets: Array[Node] = []
 	for area: Area2D in hitbox.get_overlapping_areas():
@@ -511,6 +556,7 @@ func _shoot(sp_atk: AttackData = null) -> void:
 			n2d.set("guard_knockback_ratio", sp_atk.guard_knockback_ratio)
 			n2d.set("causes_knockdown", sp_atk.causes_knockdown)
 			n2d.set("knockdown_duration", sp_atk.knockdown_duration)
+			n2d.set("hitstop_duration", sp_atk.hitstop_duration)
 		if character_data != null:
 			n2d.set("ki_tint", character_data.ki_color)
 		get_parent().add_child(n2d)
@@ -547,7 +593,7 @@ func _spawn_ground_vfx(scene: PackedScene, offset_pos: Vector2) -> void:
 		get_parent().add_child(inst)
 
 
-func _spawn_floating_text(text_value: String, tint: Color) -> void:
+func _spawn_floating_text(text_value: String, tint: Color, pop_scale: float = 1.0) -> void:
 	if get_parent() == null:
 		return
 	var inst: Node = FLOATING_DAMAGE_SCENE.instantiate()
@@ -555,4 +601,4 @@ func _spawn_floating_text(text_value: String, tint: Color) -> void:
 		(inst as Node2D).global_position = global_position + Vector2(0.0, -96.0)
 		get_parent().add_child(inst)
 		if inst.has_method("setup"):
-			inst.call("setup", text_value, tint)
+			inst.call("setup", text_value, tint, pop_scale)

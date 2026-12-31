@@ -10,26 +10,51 @@ script/source = "extends Node2D
 @onready var hud: CombatHUD = $UILayer/HUD
 @onready var victory_screen: VictoryScreen = $UILayer/VictoryScreen
 
+var _p1: Node
+var _p2: Node
+
 
 func _ready() -> void:
+	Engine.time_scale = 1.0
 	_wire_match.call_deferred()
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _wire_match() -> void:
-	var p1: Node = find_child(\"Player1\", true, false)
-	var p2: Node = find_child(\"Player2\", true, false)
+	_p1 = find_child(\"Player1\", true, false)
+	_p2 = find_child(\"Player2\", true, false)
+	_set_players_locked(true)
 	if hud != null:
-		hud.bind_players(p1, p2)
-		hud.show_banner(\"FIGHT!\", 1.1)
-	if p1 != null and p1.has_signal(\"player_knocked_out\"):
-		p1.connect(\"player_knocked_out\", _on_player_ko)
-	if p2 != null and p2.has_signal(\"player_knocked_out\"):
-		p2.connect(\"player_knocked_out\", _on_player_ko)
+		hud.bind_players(_p1, _p2)
+		if not hud.round_intro_finished.is_connected(_on_round_intro_finished):
+			hud.round_intro_finished.connect(_on_round_intro_finished)
+		hud.play_round_intro(1)
+	else:
+		_set_players_locked(false)
+	if _p1 != null and _p1.has_signal(\"player_knocked_out\"):
+		_p1.connect(\"player_knocked_out\", _on_player_ko)
+	if _p2 != null and _p2.has_signal(\"player_knocked_out\"):
+		_p2.connect(\"player_knocked_out\", _on_player_ko)
+
+
+func _on_round_intro_finished() -> void:
+	_set_players_locked(false)
+
+
+func _set_players_locked(locked: bool) -> void:
+	if _p1 != null and _p1.has_method(\"set_controls_locked\"):
+		_p1.call(\"set_controls_locked\", locked)
+	if _p2 != null and _p2.has_method(\"set_controls_locked\"):
+		_p2.call(\"set_controls_locked\", locked)
 
 
 func _on_player_ko(ko_player_id: int) -> void:
 	var winner_id: int = 2 if ko_player_id == 1 else 1
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.75, true, false, true).timeout
+	Engine.time_scale = 1.0
 	if is_instance_valid(victory_screen):
 		victory_screen.show_winner(winner_id)
 "

@@ -2,6 +2,7 @@ class_name CombatHUD
 extends Control
 
 signal round_timer_expired()
+signal round_intro_finished()
 
 @export var round_duration_seconds: int = 99
 @export var timer_running: bool = true
@@ -30,6 +31,7 @@ var _p1_combo_timer: float = 0.0
 var _p2_combo_timer: float = 0.0
 var _p1_trail_tween: Tween
 var _p2_trail_tween: Tween
+var _banner_tween: Tween
 
 
 func _ready() -> void:
@@ -117,16 +119,48 @@ func _connect_player_signals(player: Node, slot: int) -> void:
 			player.connect("player_knocked_out", _on_player_knocked_out)
 
 
-func show_banner(text: String, duration: float = 1.4) -> void:
+func show_banner(text: String, duration: float = 1.4, tint: Color = Color.WHITE) -> void:
+	if _banner_tween != null:
+		_banner_tween.kill()
 	banner_label.text = text
 	banner_label.visible = true
+	banner_label.pivot_offset = banner_label.size * 0.5
+	banner_label.scale = Vector2(1.45, 1.45)
+	banner_label.modulate = Color(tint.r, tint.g, tint.b, 1.0)
+	_banner_tween = create_tween()
+	_banner_tween.set_ignore_time_scale(true)
+	_banner_tween.tween_property(banner_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(duration)
+	_banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.22)
+	_banner_tween.tween_callback(func() -> void: banner_label.visible = false)
+
+
+func play_round_intro(round_number: int = 1) -> void:
+	timer_running = false
+	if _banner_tween != null:
+		_banner_tween.kill()
+	banner_label.visible = true
+	banner_label.pivot_offset = banner_label.size * 0.5
+	banner_label.text = "ROUND %d" % round_number
 	banner_label.scale = Vector2(1.4, 1.4)
-	banner_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	var tween: Tween = create_tween()
-	tween.tween_property(banner_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(duration)
-	tween.tween_property(banner_label, "modulate:a", 0.0, 0.25)
-	tween.tween_callback(func() -> void: banner_label.visible = false)
+	banner_label.modulate = Color(1.0, 0.92, 0.55, 1.0)
+
+	_banner_tween = create_tween()
+	_banner_tween.set_ignore_time_scale(true)
+	_banner_tween.tween_property(banner_label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(0.65)
+	_banner_tween.tween_callback(func() -> void:
+		banner_label.text = "FIGHT!"
+		banner_label.pivot_offset = banner_label.size * 0.5
+		banner_label.scale = Vector2(1.65, 1.65)
+		banner_label.modulate = Color(1.0, 0.42, 0.22, 1.0)
+		timer_running = true
+		round_intro_finished.emit()
+	)
+	_banner_tween.tween_property(banner_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(0.55)
+	_banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.22)
+	_banner_tween.tween_callback(func() -> void: banner_label.visible = false)
 
 
 func _on_p1_health_changed(current: int, maximum: int) -> void:
@@ -185,4 +219,4 @@ func _on_p2_damaged(_amount: int) -> void:
 
 func _on_player_knocked_out(_player_id: int) -> void:
 	timer_running = false
-	show_banner("K.O.!", 2.2)
+	show_banner("K.O.!", 1.9, Color(1.0, 0.34, 0.26, 1.0))
