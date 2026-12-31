@@ -1,9 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://xxriclnr2qdr"]
 
-[ext_resource type="PackedScene" path="res://scenes/main/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://d12nrqf07xj37" path="res://scenes/main/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://dfrsrqop6xvh4" path="res://scenes/ui/hub.tscn" id="2_iuonh"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=650106754]
 
-[node name="Arena" parent="." instance=ExtResource("1_arena")]
+[node name="Arena" parent="." unique_id=771621580 instance=ExtResource("1_arena")]
 
-[node name="UILayer" type="CanvasLayer" parent="."]
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1965218449]
+
+[node name="HUB" parent="." unique_id=234736951 instance=ExtResource("2_iuonh")]

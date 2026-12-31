@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://ddsggydduirxu"]
+
+[ext_resource type="Script" uid="uid://b6yx7o8th802h" path="res://scenes/pojectile.gd" id="1_n6dh7"]
+[ext_resource type="SpriteFrames" uid="uid://chfk7c8j28l38" path="res://assets/characters/fighter/fighter_frames.tres" id="1_ys0kj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_n6dh7"]
+radius = 18.248287
+
+[node name="pojectile" type="Node2D" unique_id=759810239]
+script = ExtResource("1_n6dh7")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1953211768]
+sprite_frames = ExtResource("1_ys0kj")
+animation = &"projectile"
+
+[node name="Area2D" type="Area2D" parent="." unique_id=679468690]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=2125707725]
+position = Vector2(22, 0)
+shape = SubResource("CircleShape2D_n6dh7")

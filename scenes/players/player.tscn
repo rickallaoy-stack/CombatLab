@@ -1,7 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://cm1fjgo410vbx"]
 
-[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
-[ext_resource type="SpriteFrames" path="res://assets/characters/fighter/fighter_frames.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://g2tyy1w4bpfk" path="res://scripts/player/player_controller.gd" id="1_controller"]
+[ext_resource type="SpriteFrames" uid="uid://chfk7c8j28l38" path="res://assets/characters/fighter/fighter_frames.tres" id="2_frames"]
 
 [sub_resource type="Gradient" id="Gradient_shadow"]
 offsets = PackedFloat32Array(0, 0.7, 1)
@@ -9,7 +9,6 @@ colors = PackedColorArray(0, 0, 0, 0.45, 0, 0, 0, 0.25, 0, 0, 0, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
 gradient = SubResource("Gradient_shadow")
-width = 64
 height = 24
 fill = 1
 fill_from = Vector2(0.5, 0.5)
@@ -22,50 +21,50 @@ size = Vector2(42, 16)
 size = Vector2(44, 84)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
-size = Vector2(52, 40)
+size = Vector2(33, 40)
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" unique_id=1725720698]
 collision_layer = 2
-collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_controller")
 
-[node name="Shadow" type="Sprite2D" parent="."]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1515110548]
 texture = SubResource("GradientTexture2D_shadow")
 
-[node name="VisualRoot" type="Node2D" parent="."]
+[node name="VisualRoot" type="Node2D" parent="." unique_id=1820695262]
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualRoot"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualRoot" unique_id=1921423971]
 texture_filter = 1
 sprite_frames = ExtResource("2_frames")
-animation = &"idle"
+animation = &"attack1"
 autoplay = "idle"
 offset = Vector2(0, -47)
 
-[node name="Effects" type="Node2D" parent="VisualRoot"]
+[node name="Effects" type="Node2D" parent="VisualRoot" unique_id=2039724142]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1680841561]
 shape = SubResource("RectangleShape2D_ground")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=835572915]
 collision_layer = 4
 collision_mask = 0
 monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1421653790]
 position = Vector2(0, -42)
 shape = SubResource("RectangleShape2D_hurtbox")
 
-[node name="AttackPivot" type="Node2D" parent="."]
+[node name="AttackPivot" type="Node2D" parent="." unique_id=2008266730]
 
-[node name="Hitbox" type="Area2D" parent="AttackPivot"]
+[node name="Hitbox" type="Area2D" parent="AttackPivot" unique_id=314617407]
 position = Vector2(42, -44)
 collision_layer = 8
 collision_mask = 4
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/Hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/Hitbox" unique_id=1514425585]
+position = Vector2(-9.5, 0)
 shape = SubResource("RectangleShape2D_hitbox")
 
-[node name="StateMachine" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." unique_id=1310781973]

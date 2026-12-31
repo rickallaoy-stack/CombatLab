@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dunapghu6qbj8"]
+
+[ext_resource type="Script" uid="uid://ckjxuoi3heoj2" path="res://scripts/ui/character_select.gd" id="1_ci853"]
+
+[node name="CharacterSelect" type="Control" unique_id=2009511486]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1279.0
+offset_bottom = 724.0
+script = ExtResource("1_ci853")

@@ -1,6 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://d12nrqf07xj37"]
 
-[ext_resource type="PackedScene" path="res://scenes/players/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cm1fjgo410vbx" path="res://scenes/players/player.tscn" id="1_player"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 18
+font_color = Color(0.85, 0.88, 0.95, 0.75)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_bottom"]
 size = Vector2(1280, 40)
@@ -8,59 +12,55 @@ size = Vector2(1280, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_left_right"]
 size = Vector2(40, 380)
 
-[sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 18
-font_color = Color(0.85, 0.88, 0.95, 0.75)
+[node name="Arena" type="Node2D" unique_id=1453728318]
 
-[node name="Arena" type="Node2D"]
-
-[node name="Background" type="Node2D" parent="."]
+[node name="Background" type="Node2D" parent="." unique_id=1493329717]
 z_index = -10
 
-[node name="Sky" type="ColorRect" parent="Background"]
+[node name="Sky" type="ColorRect" parent="Background" unique_id=2083942597]
 offset_right = 1280.0
 offset_bottom = 260.0
 color = Color(0.11, 0.12, 0.19, 1)
 
-[node name="BackWall" type="ColorRect" parent="Background"]
+[node name="BackWall" type="ColorRect" parent="Background" unique_id=1033274668]
 offset_top = 260.0
 offset_right = 1280.0
 offset_bottom = 380.0
 color = Color(0.2, 0.21, 0.29, 1)
 
-[node name="WallTrim" type="ColorRect" parent="Background"]
+[node name="WallTrim" type="ColorRect" parent="Background" unique_id=247758265]
 offset_top = 374.0
 offset_right = 1280.0
 offset_bottom = 380.0
 color = Color(0.38, 0.34, 0.45, 1)
 
-[node name="Floor" type="ColorRect" parent="Background"]
+[node name="Floor" type="ColorRect" parent="Background" unique_id=376088297]
 offset_top = 380.0
 offset_right = 1280.0
 offset_bottom = 684.0
 color = Color(0.27, 0.25, 0.31, 1)
 
-[node name="DepthLineMid" type="ColorRect" parent="Background"]
+[node name="DepthLineMid" type="ColorRect" parent="Background" unique_id=1297690016]
 offset_left = 40.0
 offset_top = 530.0
 offset_right = 1240.0
 offset_bottom = 532.0
 color = Color(1, 1, 1, 0.08)
 
-[node name="CenterLine" type="ColorRect" parent="Background"]
+[node name="CenterLine" type="ColorRect" parent="Background" unique_id=706630980]
 offset_left = 639.0
 offset_top = 380.0
 offset_right = 641.0
 offset_bottom = 684.0
 color = Color(1, 1, 1, 0.12)
 
-[node name="ForegroundEdge" type="ColorRect" parent="Background"]
+[node name="ForegroundEdge" type="ColorRect" parent="Background" unique_id=278075559]
 offset_top = 684.0
 offset_right = 1280.0
 offset_bottom = 720.0
 color = Color(0.09, 0.09, 0.13, 1)
 
-[node name="ArenaHint" type="Label" parent="Background"]
+[node name="ArenaHint" type="Label" parent="Background" unique_id=825801729]
 offset_left = 24.0
 offset_top = 16.0
 offset_right = 560.0
@@ -68,44 +68,39 @@ offset_bottom = 44.0
 text = "COMBAT LAB — Arène de test 2.5D (Y: 380..680)"
 label_settings = SubResource("LabelSettings_title")
 
-[node name="Boundaries" type="StaticBody2D" parent="."]
-collision_layer = 1
+[node name="Boundaries" type="StaticBody2D" parent="." unique_id=1522139644]
 collision_mask = 0
 
-[node name="TopWall" type="CollisionShape2D" parent="Boundaries"]
+[node name="TopWall" type="CollisionShape2D" parent="Boundaries" unique_id=1019110787]
 position = Vector2(640, 360)
 shape = SubResource("RectangleShape2D_top_bottom")
 
-[node name="BottomWall" type="CollisionShape2D" parent="Boundaries"]
+[node name="BottomWall" type="CollisionShape2D" parent="Boundaries" unique_id=462739085]
 position = Vector2(640, 704)
 shape = SubResource("RectangleShape2D_top_bottom")
 
-[node name="LeftWall" type="CollisionShape2D" parent="Boundaries"]
+[node name="LeftWall" type="CollisionShape2D" parent="Boundaries" unique_id=1176652154]
 position = Vector2(20, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
-[node name="RightWall" type="CollisionShape2D" parent="Boundaries"]
+[node name="RightWall" type="CollisionShape2D" parent="Boundaries" unique_id=980620437]
 position = Vector2(1260, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
-[node name="Actors" type="Node2D" parent="."]
+[node name="Actors" type="Node2D" parent="." unique_id=408174230]
 y_sort_enabled = true
 
-[node name="SpawnP1" type="Marker2D" parent="Actors"]
+[node name="SpawnP1" type="Marker2D" parent="Actors" unique_id=658848027]
 position = Vector2(380, 530)
 
-[node name="SpawnP2" type="Marker2D" parent="Actors"]
-position = Vector2(900, 530)
-
-[node name="Player1" parent="Actors" instance=ExtResource("1_player")]
+[node name="Player1" parent="Actors" unique_id=784564133 instance=ExtResource("1_player")]
 position = Vector2(380, 530)
-player_id = 1
 
-[node name="Player2" parent="Actors" instance=ExtResource("1_player")]
-position = Vector2(900, 530)
+[node name="Player2" parent="Actors" unique_id=1725720698 instance=ExtResource("1_player")]
+position = Vector2(833, 556)
 player_id = 2
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1214023997]
 position = Vector2(640, 360)
 limit_left = 0
 limit_top = 0
