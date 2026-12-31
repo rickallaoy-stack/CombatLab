@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hit_heavy.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "attack3"
+display_name = "Coup de Pied Circulaire"
+input_hint = "F → F → F / X → X → X"
+animation_name = &"attack3"
+damage = 14
+startup = 0.09
+active = 0.14
+recovery = 0.2
+mana_cost = 0
+is_special = false
+is_projectile = false
+projectile_speed = 520.0
+knockback = Vector2(210, 0)
+hitstop_duration = 0.06
+sfx = ExtResource("2_sfx")

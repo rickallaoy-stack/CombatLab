@@ -25,6 +25,7 @@ const SFX_KO: AudioStream = preload("res://assets/sounds/ko_impact.wav")
 enum State { NORMAL, ATTACK, CHARGE, HIT, KO, GUARD }
 
 @export var player_id: int = 1
+@export var character_data: CharacterData
 @export var max_hp: int = 100
 @export var max_mp: int = 100
 
@@ -81,6 +82,8 @@ var _dust_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	if character_data != null:
+		_load_stats_from_character_data(character_data)
 	hp = max_hp
 	mp = max_mp
 	facing = 1 if player_id == 1 else -1
@@ -95,6 +98,34 @@ func _ready() -> void:
 
 	health_changed.emit(hp, max_hp)
 	mana_changed.emit(mp, max_mp)
+
+
+func apply_character_data(data: CharacterData) -> void:
+	if data == null:
+		return
+	character_data = data
+	_load_stats_from_character_data(data)
+	hp = max_hp
+	mp = max_mp
+	if data.sprite_frames != null and animated_sprite != null:
+		animated_sprite.sprite_frames = data.sprite_frames
+		_play_anim(&"idle")
+	if _charge_aura != null and _charge_aura.has_method("set_aura_color"):
+		_charge_aura.call("set_aura_color", data.aura_color)
+	health_changed.emit(hp, max_hp)
+	mana_changed.emit(mp, max_mp)
+
+
+func _load_stats_from_character_data(data: CharacterData) -> void:
+	max_hp = data.max_hp
+	max_mp = data.max_mp
+	walk_speed = data.walk_speed
+	run_multiplier = data.run_multiplier
+	depth_speed = data.depth_speed
+	jump_velocity = data.jump_velocity
+	leap_speed = data.leap_speed
+	leap_height = data.leap_height
+	leap_cost = data.leap_cost
 
 
 func _physics_process(delta: float) -> void:
@@ -205,19 +236,24 @@ func _attack(delta: float) -> void:
 	else:
 		special_window = maxf(special_window - delta, 0.0)
 
+	var sp_atk: AttackData = character_data.get_primary_special() if character_data != null else null
+	var sp_cost: int = sp_atk.mana_cost if sp_atk != null else 25
+	var sp_anim: StringName = sp_atk.animation_name if sp_atk != null else &"special"
+	var sp_sfx: AudioStream = sp_atk.sfx if (sp_atk != null and sp_atk.sfx != null) else SFX_SPECIAL
+
 	var special_action: StringName = get_input_action("special")
 	var pressed_special: bool = InputMap.has_action(special_action) and Input.is_action_just_pressed(special_action)
-	if pressed_special and not is_attacking and mp >= 25:
+	if pressed_special and not is_attacking and mp >= sp_cost:
 		_set_charge_aura(false)
 		state = State.ATTACK
 		combo_queued = false
 		combo_step = 0
-		mp -= 25
+		mp -= sp_cost
 		mana_changed.emit(mp, max_mp)
-		_play_anim(&"special")
-		attack_started.emit("special")
-		_play_sfx(SFX_SPECIAL)
-		_shoot()
+		_play_anim(sp_anim)
+		attack_started.emit(String(sp_anim))
+		_play_sfx(sp_sfx)
+		_shoot(sp_atk)
 		return
 
 	if not Input.is_action_just_pressed(get_input_action("attack")):
@@ -229,21 +265,25 @@ func _attack(delta: float) -> void:
 		_set_charge_aura(false)
 		state = State.ATTACK
 		combo_queued = false
-		if special_window > 0.0 and mp >= 25:
+		if special_window > 0.0 and mp >= sp_cost:
 			special_window = 0.0
 			combo_step = 0
-			mp -= 25
+			mp -= sp_cost
 			mana_changed.emit(mp, max_mp)
-			_play_anim(&"special")
-			attack_started.emit("special")
-			_play_sfx(SFX_SPECIAL)
-			_shoot()
+			_play_anim(sp_anim)
+			attack_started.emit(String(sp_anim))
+			_play_sfx(sp_sfx)
+			_shoot(sp_atk)
 		else:
 			combo_step = 1
-			_play_anim(&"attack1")
-			attack_started.emit("attack1")
-			_play_sfx(SFX_PUNCH_LIGHT)
-			_punch(8)
+			var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
+			var anim1: StringName = atk1.animation_name if atk1 != null else &"attack1"
+			var dmg1: int = atk1.damage if atk1 != null else 8
+			var sfx1: AudioStream = atk1.sfx if (atk1 != null and atk1.sfx != null) else SFX_PUNCH_LIGHT
+			_play_anim(anim1)
+			attack_started.emit(String(anim1))
+			_play_sfx(sfx1)
+			_punch(dmg1)
 
 
 func _guard() -> void:
@@ -344,20 +384,24 @@ func _apply_facing() -> void:
 func _on_animation_finished() -> void:
 	if state == State.KO or state == State.GUARD:
 		return
-	if state == State.ATTACK and combo_queued and combo_step < 3:
+	var max_combo: int = character_data.combo_attacks.size() if (character_data != null and not character_data.combo_attacks.is_empty()) else 3
+	if state == State.ATTACK and combo_queued and combo_step < max_combo:
 		combo_queued = false
 		combo_step += 1
-		var anim_name: StringName = StringName("attack%d" % combo_step)
+		var atk: AttackData = character_data.get_combo_attack(combo_step) if character_data != null else null
+		var anim_name: StringName = atk.animation_name if atk != null else StringName("attack%d" % combo_step)
+		var dmg: int = atk.damage if atk != null else (14 if combo_step == 3 else 10)
+		var default_sfx: AudioStream = SFX_HIT_HEAVY if combo_step == max_combo else SFX_PUNCH_LIGHT
+		var sfx: AudioStream = atk.sfx if (atk != null and atk.sfx != null) else default_sfx
 		_play_anim(anim_name)
 		attack_started.emit(String(anim_name))
-		var dmg: int = 14 if combo_step == 3 else 10
-		_play_sfx(SFX_HIT_HEAVY if combo_step == 3 else SFX_PUNCH_LIGHT)
+		_play_sfx(sfx)
 		_punch(dmg)
 	else:
 		state = State.NORMAL
 
 
-func _shoot() -> void:
+func _shoot(sp_atk: AttackData = null) -> void:
 	if get_parent() == null:
 		return
 	var ball: Node = PROJECTILE.instantiate()
@@ -367,6 +411,11 @@ func _shoot() -> void:
 		n2d.set("direction", facing)
 		n2d.set("shooter", self)
 		n2d.set("origin_y", global_position.y)
+		if sp_atk != null:
+			n2d.set("damage", sp_atk.damage)
+			n2d.set("speed", sp_atk.projectile_speed)
+		if character_data != null:
+			n2d.set("ki_tint", character_data.ki_color)
 		get_parent().add_child(n2d)
 
 
@@ -384,6 +433,8 @@ func _set_charge_aura(active: bool) -> void:
 				_charge_aura = inst as Node2D
 				effects.add_child(_charge_aura)
 		if _charge_aura != null:
+			if character_data != null and _charge_aura.has_method("set_aura_color"):
+				_charge_aura.call("set_aura_color", character_data.aura_color)
 			_charge_aura.visible = true
 	else:
 		if _charge_aura != null:

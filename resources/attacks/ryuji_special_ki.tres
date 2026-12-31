@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/sounds/special_cast.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "special"
+display_name = "Hadou Ki"
+input_hint = "C + F / H / △ + X"
+animation_name = &"special"
+damage = 12
+startup = 0.12
+active = 0.18
+recovery = 0.24
+mana_cost = 25
+is_special = true
+is_projectile = true
+projectile_speed = 520.0
+knockback = Vector2(180, 0)
+hitstop_duration = 0.055
+sfx = ExtResource("2_sfx")

@@ -5,6 +5,7 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 @export var speed: float = 520.0
 @export var damage: int = 12
 @export var depth_tolerance: float = 35.0
+@export var ki_tint: Color = Color.WHITE
 
 var direction: int = 1
 var shooter: Node
@@ -19,6 +20,7 @@ func _ready() -> void:
 	origin_y = global_position.y
 	sprite.play(&"projectile")
 	sprite.flip_h = direction < 0
+	sprite.modulate = ki_tint
 	area.collision_layer = 8
 	area.collision_mask = 4
 	area.monitoring = true

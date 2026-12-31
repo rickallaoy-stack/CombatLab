@@ -36,6 +36,7 @@ var _stage_idx: int = 0
 
 func _ready() -> void:
 	ControlsConfig.ensure_loaded()
+	CharacterRoster.ensure_loaded()
 	_p1_idx = CharacterRoster.get_index_by_id(CharacterRoster.p1_character_id)
 	_p2_idx = CharacterRoster.get_index_by_id(CharacterRoster.p2_character_id)
 	_stage_idx = StageConfig.get_stage_index(StageConfig.selected_stage_id)

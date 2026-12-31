@@ -89,6 +89,7 @@ func _load_audio(path: String) -> AudioStream:
 
 
 func _apply_selected_fighters() -> void:
+	CharacterRoster.ensure_loaded()
 	_apply_fighter_visual("Actors/Player1", CharacterRoster.p1_character_id)
 	_apply_fighter_visual("Actors/Player2", CharacterRoster.p2_character_id)
 
@@ -97,6 +98,10 @@ func _apply_fighter_visual(player_path: String, char_id: String) -> void:
 	var player_node: Node = get_parent().get_node_or_null(player_path)
 	if player_node == null:
 		return
+	var char_res: CharacterData = CharacterRoster.get_character_resource(char_id)
+	if char_res != null and player_node.has_method("apply_character_data"):
+		player_node.call("apply_character_data", char_res)
+
 	var sprite: Node = player_node.get_node_or_null("VisualRoot/AnimatedSprite2D")
 	if not (sprite is AnimatedSprite2D):
 		return

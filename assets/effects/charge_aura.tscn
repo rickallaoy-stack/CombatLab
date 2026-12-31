@@ -28,17 +28,32 @@ script/source = "extends Node2D
 
 @onready var ground_glow: Sprite2D = $GroundGlow
 @onready var core_glow: Sprite2D = $CoreGlow
+@onready var rising_energy: CPUParticles2D = $RisingEnergy
+@onready var electric_sparks: CPUParticles2D = $ElectricSparks
 
 var _t: float = 0.0
+var _base_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+
+
+func set_aura_color(tint: Color) -> void:
+	_base_color = tint
+	if ground_glow != null:
+		ground_glow.modulate = Color(tint.r, tint.g, tint.b, ground_glow.modulate.a)
+	if core_glow != null:
+		core_glow.modulate = Color(tint.r, tint.g, tint.b, core_glow.modulate.a)
+	if rising_energy != null:
+		rising_energy.color = tint
+	if electric_sparks != null:
+		electric_sparks.color = tint.lightened(0.35)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var pulse: float = 0.5 + 0.5 * sin(_t * 18.0)
 	ground_glow.scale = Vector2(1.0 + pulse * 0.18, 1.0 + pulse * 0.12)
-	ground_glow.modulate.a = 0.55 + pulse * 0.35
+	ground_glow.modulate = Color(_base_color.r, _base_color.g, _base_color.b, 0.55 + pulse * 0.35)
 	core_glow.scale = Vector2(0.95 + pulse * 0.22, 1.15 + pulse * 0.25)
-	core_glow.modulate.a = 0.35 + pulse * 0.3
+	core_glow.modulate = Color(_base_color.r, _base_color.g, _base_color.b, 0.35 + pulse * 0.3)
 "
 
 [node name="ChargeAura" type="Node2D"]
