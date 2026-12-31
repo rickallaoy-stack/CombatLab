@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/sounds/hit_heavy.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "attack3"
+display_name = "High Kick Punition"
+input_hint = "F → F → F / X → X → X"
+animation_name = &"attack3"
+damage = 15
+startup = 0.08
+active = 0.14
+recovery = 0.19
+mana_cost = 0
+knockback = Vector2(450, 275)
+guard_knockback_ratio = 0.5
+guard_damage = 38.0
+causes_knockdown = true
+knockdown_duration = 0.8
+is_special = false
+is_projectile = false
+projectile_speed = 560.0
+hitstop_duration = 0.065
+sfx = ExtResource("2_sfx")
