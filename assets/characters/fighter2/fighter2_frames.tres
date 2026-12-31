@@ -274,16 +274,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.2,
-"texture": ExtResource("i0")
-}, {
-"duration": 1.0,
 "texture": ExtResource("a00")
 }, {
-"duration": 1.2,
+"duration": 1.1,
 "texture": ExtResource("a01")
 }, {
-"duration": 1.0,
+"duration": 1.2,
 "texture": ExtResource("a16")
+}, {
+"duration": 1.1,
+"texture": ExtResource("a15")
 }],
 "loop": true,
 "name": &"idle",

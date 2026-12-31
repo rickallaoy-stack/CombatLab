@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/players/player.tscn" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_arena_bg"]
@@ -6,13 +6,14 @@
 [ext_resource type="Script" path="res://assets/environments/arena_stage.gd" id="4_stage"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_street_night.png" id="5_street_bg"]
 [ext_resource type="AudioStream" path="res://assets/music/before_the_final_strike.mp3" id="6_battle_music"]
+[ext_resource type="Script" path="res://assets/environments/arena_camera.gd" id="7_camera"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Gradient_lantern_glow"]
 offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 0.78, 0.35, 0.8, 1, 0.48, 0.16, 0.32, 1, 0.3, 0.1, 0)
+colors = PackedColorArray(1, 0.78, 0.35, 0.7, 1, 0.48, 0.16, 0.25, 1, 0.3, 0.1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_lantern_glow"]
 gradient = SubResource("Gradient_lantern_glow")
@@ -22,13 +23,37 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
+[sub_resource type="Gradient" id="Gradient_neon_magenta"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.24, 0.62, 0.65, 0.8, 0.12, 0.5, 0.22, 0.5, 0.08, 0.4, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_neon_magenta"]
+gradient = SubResource("Gradient_neon_magenta")
+width = 160
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_neon_cyan"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.32, 0.9, 1, 0.6, 0.14, 0.58, 0.88, 0.22, 0.08, 0.3, 0.6, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_neon_cyan"]
+gradient = SubResource("Gradient_neon_cyan")
+width = 160
+height = 112
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [sub_resource type="Gradient" id="Gradient_sakura"]
 offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
-colors = PackedColorArray(1, 0.76, 0.84, 0, 1, 0.76, 0.84, 0.9, 0.96, 0.62, 0.74, 0.85, 0.92, 0.52, 0.66, 0)
+colors = PackedColorArray(1, 0.76, 0.84, 0, 1, 0.76, 0.84, 0.78, 0.96, 0.62, 0.74, 0.72, 0.92, 0.52, 0.66, 0)
 
 [sub_resource type="Gradient" id="Gradient_motes"]
 offsets = PackedFloat32Array(0, 0.3, 0.75, 1)
-colors = PackedColorArray(1, 0.85, 0.52, 0, 1, 0.85, 0.52, 0.55, 1, 0.7, 0.36, 0.35, 1, 0.55, 0.25, 0)
+colors = PackedColorArray(1, 0.85, 0.52, 0, 1, 0.85, 0.52, 0.45, 1, 0.7, 0.36, 0.28, 1, 0.55, 0.25, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_bottom"]
 size = Vector2(1280, 40)
@@ -70,55 +95,89 @@ centered = false
 script = ExtResource("3_ambience")
 
 [node name="Glow1" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.85, 0.55, 0.55)
+modulate = Color(1, 0.85, 0.55, 0.48)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(298, 228)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
 [node name="Glow2" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.85, 0.55, 0.55)
+modulate = Color(1, 0.85, 0.55, 0.48)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(494, 228)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
 [node name="Glow3" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.85, 0.55, 0.55)
+modulate = Color(1, 0.85, 0.55, 0.48)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(786, 228)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
 [node name="Glow4" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.85, 0.55, 0.55)
+modulate = Color(1, 0.85, 0.55, 0.48)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(982, 228)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
 [node name="GlowToroLeft" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.8, 0.45, 0.42)
+modulate = Color(1, 0.8, 0.45, 0.36)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(164, 300)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
 [node name="GlowToroRight" type="Sprite2D" parent="Background/LanternGlows"]
-modulate = Color(1, 0.8, 0.45, 0.42)
+modulate = Color(1, 0.8, 0.45, 0.36)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(1116, 300)
 texture = SubResource("GradientTexture2D_lantern_glow")
 
+[node name="StreetGlows" type="Node2D" parent="Background"]
+visible = false
+script = ExtResource("3_ambience")
+flicker_speed = 2.0
+flicker_strength = 0.05
+
+[node name="LampLeft" type="Sprite2D" parent="Background/StreetGlows"]
+modulate = Color(1, 0.84, 0.5, 0.5)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(408, 184)
+scale = Vector2(1.4, 1.4)
+texture = SubResource("GradientTexture2D_lantern_glow")
+
+[node name="LampRight" type="Sprite2D" parent="Background/StreetGlows"]
+modulate = Color(1, 0.84, 0.5, 0.5)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(868, 184)
+scale = Vector2(1.4, 1.4)
+texture = SubResource("GradientTexture2D_lantern_glow")
+
+[node name="ClubNeon" type="Sprite2D" parent="Background/StreetGlows"]
+modulate = Color(1, 0.55, 0.82, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(640, 214)
+scale = Vector2(1.9, 1.2)
+texture = SubResource("GradientTexture2D_neon_magenta")
+
+[node name="ShopWindow" type="Sprite2D" parent="Background/StreetGlows"]
+modulate = Color(0.55, 0.92, 1, 0.42)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(1048, 280)
+scale = Vector2(1.8, 1.4)
+texture = SubResource("GradientTexture2D_neon_cyan")
+
 [node name="DustMotes" type="CPUParticles2D" parent="Background"]
 position = Vector2(640, 340)
-amount = 16
+amount = 14
 lifetime = 4.5
 preprocess = 2.0
 emission_shape = 3
-emission_rect_extents = Vector2(420, 80)
+emission_rect_extents = Vector2(420, 75)
 direction = Vector2(0, -1)
-spread = 45.0
+spread = 40.0
 gravity = Vector2(0, -4)
-initial_velocity_min = 6.0
-initial_velocity_max = 16.0
+initial_velocity_min = 5.0
+initial_velocity_max = 14.0
 scale_amount_min = 2.0
-scale_amount_max = 4.0
+scale_amount_max = 3.5
 color_ramp = SubResource("Gradient_motes")
 
 [node name="Boundaries" type="StaticBody2D" parent="."]
@@ -126,7 +185,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="TopWall" type="CollisionShape2D" parent="Boundaries"]
-position = Vector2(640, 360)
+position = Vector2(640, 362)
 shape = SubResource("RectangleShape2D_top_bottom")
 
 [node name="BottomWall" type="CollisionShape2D" parent="Boundaries"]
@@ -134,28 +193,28 @@ position = Vector2(640, 704)
 shape = SubResource("RectangleShape2D_top_bottom")
 
 [node name="LeftWall" type="CollisionShape2D" parent="Boundaries"]
-position = Vector2(20, 532)
+position = Vector2(22, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
 [node name="RightWall" type="CollisionShape2D" parent="Boundaries"]
-position = Vector2(1260, 532)
+position = Vector2(1258, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="SpawnP1" type="Marker2D" parent="Actors"]
-position = Vector2(380, 532)
+position = Vector2(420, 540)
 
 [node name="SpawnP2" type="Marker2D" parent="Actors"]
-position = Vector2(900, 532)
+position = Vector2(860, 540)
 
 [node name="Player1" parent="Actors" instance=ExtResource("1_player")]
-position = Vector2(380, 532)
+position = Vector2(420, 540)
 player_id = 1
 
 [node name="Player2" parent="Actors" instance=ExtResource("1_player")]
-position = Vector2(900, 532)
+position = Vector2(860, 540)
 player_id = 2
 
 [node name="ForegroundAmbience" type="Node2D" parent="."]
@@ -163,20 +222,20 @@ z_index = 20
 
 [node name="SakuraPetals" type="CPUParticles2D" parent="ForegroundAmbience"]
 position = Vector2(720, -10)
-amount = 22
+amount = 16
 lifetime = 9.0
 preprocess = 4.0
 emission_shape = 3
 emission_rect_extents = Vector2(680, 10)
 direction = Vector2(-0.7, 1)
-spread = 22.0
-gravity = Vector2(-6, 10)
-initial_velocity_min = 32.0
-initial_velocity_max = 68.0
-angular_velocity_min = -90.0
-angular_velocity_max = 90.0
-scale_amount_min = 4.0
-scale_amount_max = 7.0
+spread = 20.0
+gravity = Vector2(-5, 9)
+initial_velocity_min = 28.0
+initial_velocity_max = 58.0
+angular_velocity_min = -75.0
+angular_velocity_max = 75.0
+scale_amount_min = 3.5
+scale_amount_max = 6.0
 color_ramp = SubResource("Gradient_sakura")
 
 [node name="BattleMusic" type="AudioStreamPlayer" parent="."]
@@ -191,3 +250,4 @@ limit_left = 0
 limit_top = 0
 limit_right = 1280
 limit_bottom = 720
+script = ExtResource("7_camera")

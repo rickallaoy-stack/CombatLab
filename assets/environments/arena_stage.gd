@@ -5,6 +5,7 @@ extends Node2D
 
 @onready var arena_sprite: Sprite2D = $ArenaSprite
 @onready var lantern_glows: Node2D = $LanternGlows
+@onready var street_glows: Node2D = $StreetGlows
 @onready var dust_motes: CPUParticles2D = $DustMotes
 
 
@@ -19,14 +20,16 @@ func apply_stage(stage_id: String) -> void:
 		if street_texture != null:
 			arena_sprite.texture = street_texture
 		lantern_glows.visible = false
-		dust_motes.color = Color(0.55, 0.85, 1.0, 0.7)
+		street_glows.visible = true
+		dust_motes.color = Color(0.55, 0.85, 1.0, 0.55)
 		if sakura is CPUParticles2D:
 			(sakura as CPUParticles2D).visible = false
 	else:
 		if dojo_texture != null:
 			arena_sprite.texture = dojo_texture
 		lantern_glows.visible = true
-		dust_motes.color = Color(1.0, 0.88, 0.6, 0.9)
+		street_glows.visible = false
+		dust_motes.color = Color(1.0, 0.88, 0.6, 0.75)
 		if sakura is CPUParticles2D:
 			(sakura as CPUParticles2D).visible = true
 
