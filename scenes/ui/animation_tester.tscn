@@ -90,15 +90,15 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 20.0
 offset_top = 18.0
-offset_right = 760.0
+offset_right = 840.0
 offset_bottom = 74.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="InfoLabel" type="Label" parent="TopInfo"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Anim : idle | ← / → pour changer, Espace pour rejouer"
+theme_override_font_sizes/font_size = 15
+text = "Z/Q/S/D: Bouger | Shift: Courir | E: Saut | F: Combo | G: Garde | C: Charge | H: Spécial"
 
 [node name="SidePanel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -123,6 +123,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "TESTEUR ANIMATIONS & VFX (F6)"
 horizontal_alignment = 1
+
+[node name="ModeButton" type="Button" parent="SidePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mode : JOUABLE (Z/Q/S/D)"
 
 [node name="ControlsRow" type="HBoxContainer" parent="SidePanel/VBox"]
 layout_mode = 2
