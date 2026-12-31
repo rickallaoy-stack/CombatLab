@@ -1,14 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/main/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="3_victory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4_pause"]
 
 [sub_resource type="GDScript" id="GDScript_main_flow"]
 script/source = "extends Node2D
 
 @onready var hud: CombatHUD = $UILayer/HUD
 @onready var victory_screen: VictoryScreen = $UILayer/VictoryScreen
+@onready var pause_menu: PauseMenu = $UILayer/PauseMenu
 
 var _p1: Node
 var _p2: Node
@@ -52,6 +54,8 @@ func _set_players_locked(locked: bool) -> void:
 
 
 func _on_player_ko(ko_player_id: int) -> void:
+	if pause_menu != null:
+		pause_menu.set_can_pause(false)
 	var winner_id: int = 2 if ko_player_id == 1 else 1
 	await get_tree().create_timer(1.75, true, false, true).timeout
 	Engine.time_scale = 1.0
@@ -69,3 +73,5 @@ script = SubResource("GDScript_main_flow")
 [node name="HUD" parent="UILayer" instance=ExtResource("2_hud")]
 
 [node name="VictoryScreen" parent="UILayer" instance=ExtResource("3_victory")]
+
+[node name="PauseMenu" parent="UILayer" instance=ExtResource("4_pause")]

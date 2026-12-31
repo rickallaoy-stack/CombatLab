@@ -1,7 +1,10 @@
 class_name ControlsMenu
 extends Control
 
+signal closed()
+
 @export_file("*.tscn") var main_menu_scene_path: String = "res://scenes/ui/main_menu.tscn"
+var embedded_mode: bool = false
 
 const LISTEN_DEBOUNCE_MS: int = 160
 const AXIS_THRESHOLD: float = 0.65
@@ -37,6 +40,14 @@ func _ready() -> void:
 	_build_rows()
 	_select_player(1)
 	_refresh_joy_status()
+	if embedded_mode:
+		var bg: Node = get_node_or_null("Backdrop")
+		if bg is CanvasItem:
+			(bg as CanvasItem).visible = false
+
+
+func is_listening() -> bool:
+	return _listening
 
 
 func _exit_tree() -> void:
@@ -230,6 +241,9 @@ func _on_reset_player_pressed() -> void:
 func _on_back_pressed() -> void:
 	_cancel_listening()
 	_play_click()
+	if embedded_mode:
+		closed.emit()
+		return
 	if ResourceLoader.exists(main_menu_scene_path):
 		if transition != null:
 			transition.fade_to_scene(main_menu_scene_path)
