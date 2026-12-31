@@ -45,10 +45,18 @@ func _ready() -> void:
 func _apply_roster_metadata() -> void:
 	var p1_data: Dictionary = CharacterRoster.get_player_character(1)
 	var p2_data: Dictionary = CharacterRoster.get_player_character(2)
+	var p1_id: String = String(p1_data["id"])
+	var p2_id: String = String(p2_data["id"])
 	p1_name_label.text = "P1 — %s" % String(p1_data["name"])
 	p2_name_label.text = "%s — P2" % String(p2_data["name"])
-	p1_portrait.material = CharacterRoster.create_material_for(String(p1_data["id"]))
-	p2_portrait.material = CharacterRoster.create_material_for(String(p2_data["id"]))
+	var p1_tex: Texture2D = CharacterRoster.load_portrait_for(p1_id)
+	if p1_tex != null:
+		p1_portrait.texture = p1_tex
+	var p2_tex: Texture2D = CharacterRoster.load_portrait_for(p2_id)
+	if p2_tex != null:
+		p2_portrait.texture = p2_tex
+	p1_portrait.material = CharacterRoster.create_material_for(p1_id)
+	p2_portrait.material = CharacterRoster.create_material_for(p2_id)
 
 
 func _process(delta: float) -> void:

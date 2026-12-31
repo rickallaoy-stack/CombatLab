@@ -258,11 +258,9 @@ func _on_fighter_pressed() -> void:
 		preview_sprite.sprite_frames = target_frames
 		_anim_names = preview_sprite.sprite_frames.get_animation_names()
 		_build_animation_buttons()
-		if preview_sprite.sprite_frames.has_animation("combo") and _using_fighter2:
-			_on_manual_anim_clicked("combo")
-		elif preview_sprite.sprite_frames.has_animation("idle"):
+		if preview_sprite.sprite_frames.has_animation("idle"):
 			_play_animation_by_name("idle")
-	fighter_button.text = "Perso : FIGHTER 2 (Veo)" if _using_fighter2 else "Perso : RYUJI (Fighter 1)"
+	fighter_button.text = "Perso : HIKARI (Fighter 2)" if _using_fighter2 else "Perso : RYUJI (Fighter 1)"
 
 
 func _update_mode_ui() -> void:

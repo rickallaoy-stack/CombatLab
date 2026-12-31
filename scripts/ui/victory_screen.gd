@@ -29,8 +29,12 @@ func show_winner(winner_id: int) -> void:
 	else:
 		winner_label.text = "JOUEUR 1 (%s) GAGNE !" % char_name
 		winner_portrait.flip_h = false
-	var mat: ShaderMaterial = CharacterRoster.create_material_for(String(data["id"]))
-	winner_portrait.material = mat if mat != null else (p2_palette_material if winner_id == 2 else null)
+	var char_id: String = String(data["id"])
+	var portrait_tex: Texture2D = CharacterRoster.load_portrait_for(char_id)
+	if portrait_tex != null:
+		winner_portrait.texture = portrait_tex
+	var mat: ShaderMaterial = CharacterRoster.create_material_for(char_id)
+	winner_portrait.material = mat
 
 	panel.scale = Vector2(0.85, 0.85)
 	modulate = Color(1.0, 1.0, 1.0, 0.0)
