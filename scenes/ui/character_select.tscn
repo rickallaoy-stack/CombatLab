@@ -5,7 +5,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/characters/fighter/fighter_frames.tres" id="3_frames"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ui_click.wav" id="4_click"]
 [ext_resource type="AudioStream" path="res://assets/sounds/punch_light.wav" id="5_confirm"]
-[ext_resource type="AudioStream" path="res://assets/music/menu_theme.wav" id="6_music"]
+[ext_resource type="AudioStream" path="res://assets/music/main_theme.wav" id="6_music"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="7_transition"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]

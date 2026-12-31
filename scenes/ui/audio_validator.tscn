@@ -1,0 +1,291 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/audio_validator.gd" id="1_val"]
+[ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://assets/environments/breakable_prop.tscn" id="3_crate"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.09, 0.08, 0.15, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.36, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.16, 0.13, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.78, 0.24, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 34
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 6
+outline_color = Color(0.15, 0.05, 0.08, 1)
+
+[node name="AudioValidator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_val")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.09, 0.55)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/RootVBox"]
+layout_mode = 2
+text = "JOUR 2 — VALIDATION MÉLODIES, SFX & DÉCOR INTERACTIF"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="NowPlayingLabel" type="Label" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Clique sur une piste ou un SFX pour écouter et valider"
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="MusicCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/MusicCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🎵 THÈMES MUSICAUX"
+horizontal_alignment = 1
+
+[node name="PlayMainThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ MAIN THEME (Dojo Héroïque)"
+
+[node name="PlayBattleThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ BEFORE THE FINAL STRIKE (Combat)"
+
+[node name="PlayBlastThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ THÈME DE BLAST / CLASH (150 BPM)"
+
+[node name="StopMusicBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "■ STOP MUSIQUE"
+
+[node name="SfxCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/SfxCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🔊 EFFETS SONORES (SFX)"
+horizontal_alignment = 1
+
+[node name="SfxJumpBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 SON DE SAUT (jump.wav)"
+
+[node name="SfxJumpBoostBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 SAUT BOOSTÉ (jump_boost.wav)"
+
+[node name="SfxPunchBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Coup Léger"
+
+[node name="SfxHeavyBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Impact Lourd"
+
+[node name="SfxGuardBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Garde Bloquée"
+
+[node name="SfxSpecialBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Coup Spécial Ki"
+
+[node name="SfxKoBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Impact K.O."
+
+[node name="PropCard" type="PanelContainer" parent="Margin/RootVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/PropCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "📦 DÉCOR INTERACTIF"
+horizontal_alignment = 1
+
+[node name="CrateStage" type="Control" parent="Margin/RootVBox/Columns/PropCard/VBox"]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DemoCrate" parent="Margin/RootVBox/Columns/PropCard/VBox/CrateStage" instance=ExtResource("3_crate")]
+unique_name_in_owner = true
+position = Vector2(180, 175)
+scale = Vector2(2.2, 2.2)
+
+[node name="CrateStatusLabel" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Caisse intacte (3/3 PV)"
+horizontal_alignment = 1
+
+[node name="HitCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 FRAPPER LA CAISSE"
+
+[node name="ResetCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "↺ RÉPARER"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -6.0
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -3.0
