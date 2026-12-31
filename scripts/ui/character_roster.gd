@@ -3,7 +3,7 @@ extends RefCounted
 
 const SHADER_PATH: String = "res://assets/characters/fighter/p2_palette.gdshader"
 const CHARACTERS_DIR: String = "res://resources/characters/"
-const PRIORITY_IDS: Array[String] = ["ryuji", "hikari", "issa"]
+const PRIORITY_IDS: Array[String] = ["ryuji", "hikari", "issa", "jay"]
 
 const FIGHTER1_FRAMES_PATH: String = "res://assets/characters/fighter/fighter_frames.tres"
 const FIGHTER1_PORTRAIT_PATH: String = "res://assets/characters/fighter/frames/idle/idle_0.png"

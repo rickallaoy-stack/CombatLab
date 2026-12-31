@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/sounds/punch_light.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "attack2"
+display_name = "Crochet Bronx"
+input_hint = "F → F / X → X"
+animation_name = &"attack2"
+damage = 12
+startup = 0.07
+active = 0.13
+recovery = 0.15
+mana_cost = 0
+knockback = Vector2(240, 0)
+guard_knockback_ratio = 0.48
+guard_damage = 28.0
+causes_knockdown = false
+knockdown_duration = 0.75
+is_special = false
+is_projectile = false
+projectile_speed = 540.0
+hitstop_duration = 0.05
+sfx = ExtResource("2_sfx")

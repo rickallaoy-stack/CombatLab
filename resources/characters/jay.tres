@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://resources/characters/character_data.gd" id="1_char"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/jay/jay_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/idle/idle_0.png" id="3_portrait"]
+[ext_resource type="Resource" path="res://resources/attacks/jay_attack1.tres" id="4_atk1"]
+[ext_resource type="Resource" path="res://resources/attacks/jay_attack2.tres" id="5_atk2"]
+[ext_resource type="Resource" path="res://resources/attacks/jay_attack3.tres" id="6_atk3"]
+[ext_resource type="Resource" path="res://resources/attacks/jay_special_ki.tres" id="7_sp1"]
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="8_atk_script"]
+
+[resource]
+script = ExtResource("1_char")
+id = "jay"
+display_name = "JAY"
+fighting_style = "Street Brawler"
+sprite_frames = ExtResource("2_frames")
+portrait_texture = ExtResource("3_portrait")
+portrait_region = Rect2(20, 8, 70, 60)
+use_palette_shader = false
+hue_shift = 0.0
+accent_color = Color(1, 0.42, 0.14, 1)
+aura_color = Color(1, 0.46, 0.16, 1)
+ki_color = Color(1, 0.72, 0.24, 1)
+ui_power = 90
+ui_speed = 76
+ui_defense = 82
+max_hp = 110
+max_mp = 100
+walk_speed = 250.0
+run_multiplier = 1.68
+depth_speed = 175.0
+jump_velocity = 515.0
+leap_speed = 880.0
+leap_height = 395.0
+leap_cost = 10
+knockback_friction = 960.0
+default_knockdown_duration = 0.75
+getup_invuln_duration = 0.6
+guard_max = 105.0
+guard_regen_delay = 1.5
+guard_regen_rate = 28.0
+guard_break_stun_duration = 1.0
+guard_blockstun_duration = 0.22
+grab_range = 70.0
+grab_depth_tolerance = 28.0
+grab_damage = 15
+grab_hold_duration = 0.36
+grab_whiff_recovery = 0.5
+grab_throw_recovery = 0.26
+grab_throw_force = Vector2(500, 310)
+grab_knockdown_duration = 0.9
+combo_attacks = Array[ExtResource("8_atk_script")]([ExtResource("4_atk1"), ExtResource("5_atk2"), ExtResource("6_atk3")])
+special_attacks = Array[ExtResource("8_atk_script")]([ExtResource("7_sp1")])
