@@ -15,7 +15,12 @@ func _ready() -> void:
 
 	(%PlayMainThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/menu_music_2.mp3", "MENU PRINCIPAL — Dojo Erhu & Tambours (CC0)"))
 	(%PlayCharSelectBtn as Button).pressed.connect(_play_music.bind("res://assets/music/char_select_loop.ogg", "SÉLECTION DE PERSOS — Theme Loop (CC0)"))
-	(%PlayBattleThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/before_the_final_strike.mp3", "COMBAT ARÈNE — Before the Final Strike"))
+	(%PlayBattleThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/before_the_final_strike.mp3", "MAP 1 DOJO — Before the Final Strike"))
+	(%PlayStreetThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/street_night_battle.mp3", "MAP 2 RUELLE NOCTURNE — Cyberpunk Moonlight Sonata (CC0)"))
+	(%PlayDojoAmbBtn as Button).pressed.connect(_play_music.bind("res://assets/sounds/ambience_dojo.wav", "AMBIANCE MAP 1 — Brise Dojo, Grillons & Carillon"))
+	(%PlayStreetAmbBtn as Button).pressed.connect(_play_music.bind("res://assets/sounds/ambience_street_night.wav", "AMBIANCE MAP 2 — Néons, Bruine & Nuit Urbaine"))
+	(%SfxMetalHitBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/prop_metal_hit.wav", "SFX PROP MAP 2 — Choc Baril Métallique"))
+	(%SfxMetalBreakBtn as Button).pressed.connect(_play_sfx.bind("res://assets/sounds/prop_metal_break.wav", "SFX PROP MAP 2 — Casse Baril Métallique"))
 	(%PlayBlastThemeBtn as Button).pressed.connect(_play_music.bind("res://assets/music/blast_theme.wav", "THÈME DE BLAST / CLASH (150 BPM)"))
 	(%StopMusicBtn as Button).pressed.connect(_stop_music)
 

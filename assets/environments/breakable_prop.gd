@@ -20,6 +20,7 @@ signal prop_broken(world_position: Vector2)
 var hp: int = 3
 var _is_broken: bool = false
 var _base_sprite_pos: Vector2 = Vector2.ZERO
+var _base_tint: Color = Color.WHITE
 var _hit_cooldown: float = 0.0
 
 
@@ -82,7 +83,7 @@ func _play_shake_flash() -> void:
 	tween.tween_property(sprite, "position:x", _base_sprite_pos.x - 5.0, 0.04)
 	tween.tween_property(sprite, "position:x", _base_sprite_pos.x + 3.0, 0.04)
 	tween.tween_property(sprite, "position:x", _base_sprite_pos.x, 0.04)
-	tween.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.14)
+	tween.parallel().tween_property(sprite, "modulate", _base_tint, 0.14)
 
 
 func _break_prop() -> void:
@@ -106,8 +107,20 @@ func reset_prop() -> void:
 		sprite.texture = intact_texture
 	sprite.visible = true
 	shadow.visible = true
-	sprite.modulate = Color.WHITE
+	sprite.modulate = _base_tint
 	sprite.position = _base_sprite_pos
 	ground_collision.disabled = false
 	hurtbox.monitoring = true
 	hurtbox.monitorable = true
+
+
+func apply_stage_style(hit_stream: AudioStream, break_stream: AudioStream, tint: Color, debris_color: Color) -> void:
+	_base_tint = tint
+	if sprite != null:
+		sprite.modulate = tint
+	if hit_sfx != null and hit_stream != null:
+		hit_sfx.stream = hit_stream
+	if break_sfx != null and break_stream != null:
+		break_sfx.stream = break_stream
+	if splinters != null:
+		splinters.color = debris_color

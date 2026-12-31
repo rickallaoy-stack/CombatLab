@@ -175,7 +175,59 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "▶ COMBAT — Before Final Strike"
+text = "▶ MAP 1 DOJO — Before Final Strike"
+
+[node name="PlayStreetThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ MAP 2 RUELLE — Cyberpunk Sonata (CC0)"
+
+[node name="AmbienceRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayDojoAmbBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/AmbienceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🍃 Amb. Dojo"
+
+[node name="PlayStreetAmbBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/AmbienceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🌃 Amb. Ruelle"
+
+[node name="MetalPropRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxMetalHitBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/MetalPropRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🛢 Choc Métal"
+
+[node name="SfxMetalBreakBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/MetalPropRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 Casse Métal"
 
 [node name="PlayBlastThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox"]
 unique_name_in_owner = true

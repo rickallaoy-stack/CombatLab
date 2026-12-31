@@ -33,6 +33,60 @@ func apply_stage(stage_id: String) -> void:
 		if sakura is CPUParticles2D:
 			(sakura as CPUParticles2D).visible = true
 
+	_apply_stage_audio_and_props(stage_id)
+
+
+func _apply_stage_audio_and_props(stage_id: String) -> void:
+	var stage: Dictionary = StageConfig.get_stage(stage_id)
+
+	# 1. Musique de combat propre à chaque map
+	var music_node: Node = get_parent().get_node_or_null("BattleMusic")
+	if music_node is AudioStreamPlayer:
+		var music_player: AudioStreamPlayer = music_node as AudioStreamPlayer
+		var music_path: String = String(stage.get("music", ""))
+		if not music_path.is_empty() and ResourceLoader.exists(music_path):
+			var loaded_music: Resource = load(music_path)
+			if loaded_music is AudioStream:
+				music_player.volume_db = float(stage.get("music_volume_db", -6.0))
+				if music_player.stream != loaded_music:
+					music_player.stop()
+					music_player.stream = loaded_music as AudioStream
+					music_player.play()
+				elif not music_player.playing:
+					music_player.play()
+
+	# 2. Ambiance sonore subtile propre à chaque map (vent dojo vs néons/nuit ruelle)
+	var amb_node: Node = get_parent().get_node_or_null("StageAmbience")
+	if amb_node is AudioStreamPlayer:
+		var amb_player: AudioStreamPlayer = amb_node as AudioStreamPlayer
+		var amb_path: String = String(stage.get("ambience", ""))
+		if not amb_path.is_empty() and ResourceLoader.exists(amb_path):
+			var loaded_amb: Resource = load(amb_path)
+			if loaded_amb is AudioStream:
+				amb_player.volume_db = float(stage.get("ambience_volume_db", -18.0))
+				amb_player.stop()
+				amb_player.stream = loaded_amb as AudioStream
+				amb_player.play()
+
+	# 3. Props interactifs (bois au Dojo vs métal/acier dans la Ruelle Nocturne)
+	var hit_stream: AudioStream = _load_audio(String(stage.get("prop_hit_sfx", "")))
+	var break_stream: AudioStream = _load_audio(String(stage.get("prop_break_sfx", "")))
+	var prop_tint: Color = stage.get("prop_tint", Color.WHITE) as Color
+	var splinter_color: Color = stage.get("splinter_color", Color(0.76, 0.52, 0.28, 1.0)) as Color
+
+	var actors_node: Node = get_parent().get_node_or_null("Actors")
+	if actors_node != null:
+		for child: Node in actors_node.get_children():
+			if child is BreakableProp:
+				(child as BreakableProp).apply_stage_style(hit_stream, break_stream, prop_tint, splinter_color)
+
+
+func _load_audio(path: String) -> AudioStream:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var res: Resource = load(path)
+	return res as AudioStream if res is AudioStream else null
+
 
 func _apply_selected_fighters() -> void:
 	_apply_fighter_visual("Actors/Player1", CharacterRoster.p1_character_id)

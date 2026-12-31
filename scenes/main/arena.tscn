@@ -251,6 +251,10 @@ volume_db = -6.0
 autoplay = true
 script = SubResource("GDScript_loop_music")
 
+[node name="StageAmbience" type="AudioStreamPlayer" parent="."]
+volume_db = -17.0
+script = SubResource("GDScript_loop_music")
+
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 360)
 limit_left = 0
