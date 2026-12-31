@@ -1,0 +1,237 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/controls_menu.gd" id="1_ctrl"]
+[ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ui_click.wav" id="3_click"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="4_transition"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 38
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 7
+outline_color = Color(0.16, 0.05, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.08, 0.16, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.78, 0.36, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.16, 0.13, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.78, 0.24, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_col"]
+font_size = 15
+font_color = Color(1, 0.84, 0.42, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 17
+font_color = Color(0.94, 0.95, 1, 1)
+
+[node name="ControlsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ctrl")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.1, 0.68)
+
+[node name="CenterMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 140
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 140
+theme_override_constants/margin_bottom = 24
+
+[node name="Card" type="PanelContainer" parent="CenterMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="CenterMargin/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterMargin/Card/VBox"]
+layout_mode = 2
+text = "PERSONNALISATION DES COMMANDES"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Tabs" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="P1TabBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "JOUEUR 1 (P1)"
+
+[node name="P2TabBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "JOUEUR 2 (P2)"
+
+[node name="DeviceBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🎮 MANETTE P1 : Manette 1  ▸"
+
+[node name="JoyStatusLabel" type="Label" parent="CenterMargin/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "🎮 Détection manettes..."
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="CenterMargin/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clique sur une touche Clavier ou Manette pour la modifier"
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ColAction" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACTION"
+label_settings = SubResource("LabelSettings_col")
+
+[node name="ColKeyboard" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+text = "⌨ CLAVIER"
+label_settings = SubResource("LabelSettings_col")
+horizontal_alignment = 1
+
+[node name="ColGamepad" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+text = "🎮 MANETTE"
+label_settings = SubResource("LabelSettings_col")
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="CenterMargin/Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BindingsList" type="VBoxContainer" parent="CenterMargin/Card/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Footer" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResetPlayerBtn" type="Button" parent="CenterMargin/Card/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "↺ RÉINITIALISER PAR DÉFAUT"
+
+[node name="Spacer" type="Control" parent="CenterMargin/Card/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackBtn" type="Button" parent="CenterMargin/Card/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "✓ SAUVEGARDER & RETOUR"
+
+[node name="ClickSfx" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("3_click")
+
+[node name="SceneTransition" parent="." instance=ExtResource("4_transition")]
+unique_name_in_owner = true

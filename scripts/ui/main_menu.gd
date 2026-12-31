@@ -7,6 +7,7 @@ signal lan_join_requested(ip: String, port: int)
 signal stage_changed(stage_id: String)
 
 @export_file("*.tscn") var game_scene_path: String = "res://scenes/ui/character_select.tscn"
+@export_file("*.tscn") var controls_scene_path: String = "res://scenes/ui/controls_menu.tscn"
 @export var default_port: int = 7777
 
 @onready var backdrop: TextureRect = $Backdrop
@@ -25,6 +26,7 @@ var _stage_index: int = 0
 
 
 func _ready() -> void:
+	ControlsConfig.ensure_loaded()
 	lan_panel.visible = false
 	controls_panel.visible = false
 	ip_input.text = "127.0.0.1"
@@ -100,6 +102,12 @@ func _on_lan_pressed() -> void:
 
 func _on_controls_pressed() -> void:
 	_play_click()
+	if ResourceLoader.exists(controls_scene_path):
+		if transition != null:
+			transition.fade_to_scene(controls_scene_path)
+		else:
+			get_tree().change_scene_to_file(controls_scene_path)
+		return
 	main_buttons.visible = false
 	lan_panel.visible = false
 	controls_panel.visible = true

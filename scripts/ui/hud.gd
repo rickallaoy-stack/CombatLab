@@ -33,6 +33,7 @@ var _p2_trail_tween: Tween
 
 
 func _ready() -> void:
+	ControlsConfig.ensure_loaded()
 	_time_left = float(round_duration_seconds)
 	timer_label.text = str(round_duration_seconds)
 	p1_combo_label.visible = false
