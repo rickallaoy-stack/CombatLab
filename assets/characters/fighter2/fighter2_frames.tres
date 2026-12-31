@@ -1,0 +1,144 @@
+[gd_resource type="SpriteFrames" load_steps=18 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_00.png" id="f00"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_01.png" id="f01"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_02.png" id="f02"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_03.png" id="f03"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_04.png" id="f04"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_05.png" id="f05"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_06.png" id="f06"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_07.png" id="f07"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_08.png" id="f08"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_09.png" id="f09"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_10.png" id="f10"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_11.png" id="f11"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_12.png" id="f12"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_13.png" id="f13"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_14.png" id="f14"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_15.png" id="f15"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_16.png" id="f16"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f01")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f02")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f03")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f06")
+}],
+"loop": false,
+"name": &"attack_1",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f09")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f13")
+}],
+"loop": false,
+"name": &"attack_2",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f00")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f01")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f02")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f03")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f06")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f09")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f16")
+}],
+"loop": false,
+"name": &"combo",
+"speed": 22.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f00")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f01")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f15")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}]

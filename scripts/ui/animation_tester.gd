@@ -8,6 +8,8 @@ extends Control
 @export var ki_vfx_scene: PackedScene
 @export var floating_damage_scene: PackedScene
 @export var charge_aura_scene: PackedScene
+@export var fighter1_frames: SpriteFrames
+@export var fighter2_frames: SpriteFrames
 
 @export var walk_speed_x: float = 210.0
 @export var walk_speed_y: float = 135.0
@@ -23,11 +25,13 @@ extends Control
 @onready var info_label: Label = %InfoLabel
 @onready var speed_label: Label = %SpeedLabel
 @onready var mode_button: Button = %ModeButton
+@onready var fighter_button: Button = %FighterButton
 @onready var vfx_anchor: Node2D = %VfxAnchor
 @onready var sfx_player: AudioStreamPlayer = %SfxPlayer
 
 var _speed_scale: float = 1.0
 var _use_p2_palette: bool = false
+var _using_fighter2: bool = false
 var _anim_names: PackedStringArray = PackedStringArray()
 var _current_index: int = 0
 var _charge_aura_instance: Node2D
@@ -52,6 +56,7 @@ func _ready() -> void:
 		_play_animation_by_name("idle" if preview_sprite.sprite_frames.has_animation("idle") else String(_anim_names[0]))
 
 	mode_button.pressed.connect(_on_mode_pressed)
+	fighter_button.pressed.connect(_on_fighter_pressed)
 	(%FlipButton as Button).pressed.connect(_on_flip_pressed)
 	(%PaletteButton as Button).pressed.connect(_on_palette_pressed)
 	(%SlowerButton as Button).pressed.connect(_on_slower_pressed)
@@ -244,6 +249,20 @@ func _on_mode_pressed() -> void:
 	preview_sprite.position.y = 0.0
 	shadow_sprite.scale = Vector2(2.0, 2.0)
 	_update_mode_ui()
+
+
+func _on_fighter_pressed() -> void:
+	_using_fighter2 = not _using_fighter2
+	var target_frames: SpriteFrames = fighter2_frames if _using_fighter2 else fighter1_frames
+	if target_frames != null:
+		preview_sprite.sprite_frames = target_frames
+		_anim_names = preview_sprite.sprite_frames.get_animation_names()
+		_build_animation_buttons()
+		if preview_sprite.sprite_frames.has_animation("combo") and _using_fighter2:
+			_on_manual_anim_clicked("combo")
+		elif preview_sprite.sprite_frames.has_animation("idle"):
+			_play_animation_by_name("idle")
+	fighter_button.text = "Perso : FIGHTER 2 (Veo)" if _using_fighter2 else "Perso : RYUJI (Fighter 1)"
 
 
 func _update_mode_ui() -> void:

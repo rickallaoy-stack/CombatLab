@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/animation_tester.gd" id="1_tester"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/effects/ki_projectile_vfx.tscn" id="8_ki"]
 [ext_resource type="PackedScene" path="res://assets/effects/floating_damage.tscn" id="9_dmg"]
 [ext_resource type="PackedScene" path="res://assets/effects/charge_aura.tscn" id="10_charge"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/fighter2/fighter2_frames.tres" id="11_f2_frames"]
 
 [sub_resource type="Gradient" id="Gradient_shadow"]
 offsets = PackedFloat32Array(0, 0.7, 1)
@@ -54,6 +55,8 @@ block_vfx_scene = ExtResource("7_block")
 ki_vfx_scene = ExtResource("8_ki")
 floating_damage_scene = ExtResource("9_dmg")
 charge_aura_scene = ExtResource("10_charge")
+fighter1_frames = ExtResource("3_frames")
+fighter2_frames = ExtResource("11_f2_frames")
 
 [node name="Backdrop" type="TextureRect" parent="."]
 texture_filter = 1
@@ -128,6 +131,11 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 text = "Mode : JOUABLE (Z/Q/S/D)"
+
+[node name="FighterButton" type="Button" parent="SidePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Perso : RYUJI (Fighter 1)"
 
 [node name="ControlsRow" type="HBoxContainer" parent="SidePanel/VBox"]
 layout_mode = 2
