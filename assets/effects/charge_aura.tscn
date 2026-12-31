@@ -1,0 +1,87 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_aura_ring"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.7, 0.96, 1, 0.85, 0.2, 0.65, 1, 0.45, 0.1, 0.35, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_aura_ring"]
+gradient = SubResource("Gradient_aura_ring")
+width = 128
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_rising_ki"]
+offsets = PackedFloat32Array(0, 0.25, 0.8, 1)
+colors = PackedColorArray(0.9, 0.98, 1, 0, 0.55, 0.9, 1, 0.95, 0.2, 0.6, 1, 0.75, 0.1, 0.3, 1, 0)
+
+[sub_resource type="Curve" id="Curve_ki_scale"]
+_data = [Vector2(0, 0.7), 0.0, 0.0, 0, 0, Vector2(0.35, 1.25), 0.0, 0.0, 0, 0, Vector2(1, 0.1), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="GDScript" id="GDScript_charge_aura"]
+script/source = "extends Node2D
+
+@onready var ground_glow: Sprite2D = $GroundGlow
+@onready var core_glow: Sprite2D = $CoreGlow
+
+var _t: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var pulse: float = 0.5 + 0.5 * sin(_t * 18.0)
+	ground_glow.scale = Vector2(1.0 + pulse * 0.18, 1.0 + pulse * 0.12)
+	ground_glow.modulate.a = 0.55 + pulse * 0.35
+	core_glow.scale = Vector2(0.95 + pulse * 0.22, 1.15 + pulse * 0.25)
+	core_glow.modulate.a = 0.35 + pulse * 0.3
+"
+
+[node name="ChargeAura" type="Node2D"]
+script = SubResource("GDScript_charge_aura")
+
+[node name="GroundGlow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -2)
+texture = SubResource("GradientTexture2D_aura_ring")
+
+[node name="CoreGlow" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -44)
+rotation = 1.5708
+texture = SubResource("GradientTexture2D_aura_ring")
+
+[node name="RisingEnergy" type="CPUParticles2D" parent="."]
+position = Vector2(0, -8)
+amount = 26
+lifetime = 0.55
+preprocess = 0.3
+emission_shape = 3
+emission_rect_extents = Vector2(26, 6)
+direction = Vector2(0, -1)
+spread = 14.0
+gravity = Vector2(0, -140)
+initial_velocity_min = 75.0
+initial_velocity_max = 165.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+scale_amount_curve = SubResource("Curve_ki_scale")
+color_ramp = SubResource("Gradient_rising_ki")
+
+[node name="ElectricSparks" type="CPUParticles2D" parent="."]
+position = Vector2(0, -44)
+amount = 10
+lifetime = 0.25
+emission_shape = 1
+emission_sphere_radius = 30.0
+spread = 180.0
+gravity = Vector2(0, -40)
+initial_velocity_min = 40.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.82, 0.96, 1, 0.95)

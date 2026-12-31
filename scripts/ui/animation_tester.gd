@@ -7,6 +7,7 @@ extends Control
 @export var block_vfx_scene: PackedScene
 @export var ki_vfx_scene: PackedScene
 @export var floating_damage_scene: PackedScene
+@export var charge_aura_scene: PackedScene
 
 @onready var preview_sprite: AnimatedSprite2D = %PreviewSprite
 @onready var anim_buttons_grid: GridContainer = %AnimButtonsGrid
@@ -19,6 +20,7 @@ var _speed_scale: float = 1.0
 var _use_p2_palette: bool = false
 var _anim_names: PackedStringArray = PackedStringArray()
 var _current_index: int = 0
+var _charge_aura_instance: Node2D
 
 
 func _ready() -> void:
@@ -82,10 +84,26 @@ func _play_animation_by_name(anim_name: String) -> void:
 	preview_sprite.speed_scale = _speed_scale
 	preview_sprite.frame = 0
 	preview_sprite.play(anim_name)
+	_set_charge_aura_visible(anim_name == "charge" or anim_name == "charge_start")
 	var frames_count: int = preview_sprite.sprite_frames.get_frame_count(anim_name)
 	var fps: float = preview_sprite.sprite_frames.get_animation_speed(anim_name)
 	var is_loop: bool = preview_sprite.sprite_frames.get_animation_loop(anim_name)
 	info_label.text = "Anim : %s  |  %d frames  |  %.0f FPS  |  Loop: %s" % [anim_name, frames_count, fps, "Oui" if is_loop else "Non"]
+
+
+func _set_charge_aura_visible(show_aura: bool) -> void:
+	if show_aura:
+		if _charge_aura_instance == null and charge_aura_scene != null:
+			var inst: Node = charge_aura_scene.instantiate()
+			if inst is Node2D:
+				_charge_aura_instance = inst as Node2D
+				_charge_aura_instance.scale = Vector2(2.0, 2.0)
+				vfx_anchor.add_child(_charge_aura_instance)
+		if _charge_aura_instance != null:
+			_charge_aura_instance.visible = true
+	else:
+		if _charge_aura_instance != null:
+			_charge_aura_instance.visible = false
 
 
 func _on_flip_pressed() -> void:

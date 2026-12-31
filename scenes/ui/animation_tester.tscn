@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/animation_tester.gd" id="1_tester"]
 [ext_resource type="Texture2D" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/effects/block_spark.tscn" id="7_block"]
 [ext_resource type="PackedScene" path="res://assets/effects/ki_projectile_vfx.tscn" id="8_ki"]
 [ext_resource type="PackedScene" path="res://assets/effects/floating_damage.tscn" id="9_dmg"]
+[ext_resource type="PackedScene" path="res://assets/effects/charge_aura.tscn" id="10_charge"]
 
 [sub_resource type="Gradient" id="Gradient_shadow"]
 offsets = PackedFloat32Array(0, 0.7, 1)
@@ -52,6 +53,7 @@ hit_vfx_scene = ExtResource("6_hit")
 block_vfx_scene = ExtResource("7_block")
 ki_vfx_scene = ExtResource("8_ki")
 floating_damage_scene = ExtResource("9_dmg")
+charge_aura_scene = ExtResource("10_charge")
 
 [node name="Backdrop" type="TextureRect" parent="."]
 texture_filter = 1

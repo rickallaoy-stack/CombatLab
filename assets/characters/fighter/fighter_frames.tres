@@ -1,6 +1,14 @@
-[gd_resource type="SpriteFrames" load_steps=50 format=3]
+[gd_resource type="SpriteFrames" load_steps=58 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/fighter/spritesheet.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/charge/charge_anim_0.png" id="c0"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/charge/charge_anim_1.png" id="c1"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/charge/charge_anim_2.png" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/charge/charge_anim_3.png" id="c3"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/run/run_anim_0.png" id="r0"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/run/run_anim_1.png" id="r1"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/run/run_anim_2.png" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter/frames/run/run_anim_3.png" id="r3"]
 
 [sub_resource type="AtlasTexture" id="a_idle_0"]
 atlas = ExtResource("1")
@@ -197,48 +205,83 @@ region = Rect2(110, 1224, 110, 102)
 [resource]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 0.45,
+"texture": SubResource("a_combo_5")
+}, {
+"duration": 1.1,
 "texture": SubResource("a_combo_0")
 }, {
-"duration": 1.0,
-"texture": SubResource("a_combo_1")
+"duration": 0.65,
+"texture": SubResource("a_combo_2")
 }],
 "loop": false,
 "name": &"attack_1",
 "speed": 14.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 0.45,
 "texture": SubResource("a_combo_2")
 }, {
-"duration": 1.0,
+"duration": 0.9,
+"texture": SubResource("a_combo_1")
+}, {
+"duration": 1.15,
 "texture": SubResource("a_combo_3")
+}, {
+"duration": 0.6,
+"texture": SubResource("a_combo_5")
 }],
 "loop": false,
 "name": &"attack_2",
-"speed": 13.0
+"speed": 14.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("a_combo_4")
-}, {
-"duration": 1.0,
+"duration": 0.65,
 "texture": SubResource("a_combo_6")
 }, {
-"duration": 1.0,
+"duration": 1.4,
+"texture": SubResource("a_combo_4")
+}, {
+"duration": 0.8,
 "texture": SubResource("a_combo_5")
 }],
 "loop": false,
 "name": &"attack_3",
-"speed": 12.0
+"speed": 13.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("a_charge_0")
+"texture": ExtResource("c0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c3")
 }],
 "loop": true,
 "name": &"charge",
-"speed": 6.0
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 0.45,
+"texture": SubResource("a_idle_0")
+}, {
+"duration": 0.55,
+"texture": SubResource("a_combo_5")
+}, {
+"duration": 0.75,
+"texture": ExtResource("c0")
+}, {
+"duration": 0.75,
+"texture": ExtResource("c1")
+}],
+"loop": false,
+"name": &"charge_start",
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -361,27 +404,24 @@ animations = [{
 "speed": 8.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 0.5,
 "texture": SubResource("a_jump_0")
 }, {
 "duration": 1.0,
 "texture": SubResource("a_jump_1")
 }, {
-"duration": 1.0,
+"duration": 1.3,
 "texture": SubResource("a_jump_2")
 }, {
-"duration": 1.0,
-"texture": SubResource("a_jump_3")
-}, {
-"duration": 1.0,
+"duration": 1.1,
 "texture": SubResource("a_jump_4")
 }, {
-"duration": 1.0,
+"duration": 0.8,
 "texture": SubResource("a_jump_5")
 }],
 "loop": false,
 "name": &"jump",
-"speed": 10.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -403,13 +443,13 @@ animations = [{
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 0.5,
 "texture": SubResource("a_jump_0")
 }, {
 "duration": 1.0,
 "texture": SubResource("a_jump_1")
 }, {
-"duration": 1.0,
+"duration": 1.2,
 "texture": SubResource("a_jump_2")
 }],
 "loop": false,
@@ -449,37 +489,40 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("a_run_0")
+"texture": ExtResource("r0")
+}, {
+"duration": 0.85,
+"texture": ExtResource("r1")
 }, {
 "duration": 1.0,
-"texture": SubResource("a_run_1")
+"texture": ExtResource("r2")
 }, {
-"duration": 1.0,
-"texture": SubResource("a_run_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("a_run_3")
-}, {
-"duration": 1.0,
-"texture": SubResource("a_run_4")
-}, {
-"duration": 1.0,
-"texture": SubResource("a_run_5")
+"duration": 0.85,
+"texture": ExtResource("r3")
 }],
 "loop": true,
 "name": &"run",
 "speed": 12.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 0.55,
+"texture": ExtResource("c1")
+}, {
+"duration": 0.45,
+"texture": ExtResource("c3")
+}, {
+"duration": 1.1,
 "texture": SubResource("a_special_0")
 }, {
-"duration": 1.0,
+"duration": 1.2,
 "texture": SubResource("a_special_1")
+}, {
+"duration": 0.7,
+"texture": SubResource("a_combo_5")
 }],
 "loop": false,
 "name": &"special",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
