@@ -245,7 +245,12 @@ static func rebind_joy(base_id: String, player_id: int, new_event: InputEvent) -
 
 static func reset_to_defaults(player_id: int = 0) -> void:
 	_cache_defaults_once()
-	var players: Array[int] = [1, 2] if player_id == 0 else [player_id]
+	var players: Array[int] = []
+	if player_id == 0:
+		players.append(1)
+		players.append(2)
+	else:
+		players.append(player_id)
 	for pid: int in players:
 		_player_devices[pid] = pid - 1
 		for item: Dictionary in ACTIONS:
