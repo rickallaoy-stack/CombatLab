@@ -6,14 +6,15 @@ const DEVICE_ALL: int = -1
 
 const ACTIONS: Array[Dictionary] = [
 	{"id": "move_up", "label": "Haut"},
-	{"id": "move_down", "label": "Bas (maintenu + Attaque = Grab)"},
+	{"id": "move_down", "label": "Bas"},
 	{"id": "move_left", "label": "Gauche"},
 	{"id": "move_right", "label": "Droite"},
-	{"id": "jump", "label": "Saut / Saut Boosté (×2)"},
+	{"id": "jump", "label": "Saut"},
 	{"id": "run", "label": "Course"},
-	{"id": "attack", "label": "Attaque (Combo ×3) / Grab (Bas+Att.)"},
-	{"id": "charge", "label": "Charge MP (Charge+Att. = Blast)"},
-	{"id": "special", "label": "Coup Spécial Ki (raccourci)"},
+	{"id": "attack", "label": "Attaque"},
+	{"id": "charge", "label": "Charge MP"},
+	{"id": "special", "label": "Technique Spé"},
+	{"id": "awaken", "label": "Éveil / Stand"},
 ]
 
 static var _loaded: bool = false
@@ -355,6 +356,49 @@ static func format_joy_events(action_name: StringName) -> String:
 		if not labels.has(txt):
 			labels.append(txt)
 	return " / ".join(labels)
+
+
+static func get_binding_token(base_id: String, mode: String) -> String:
+	ensure_loaded()
+	if mode == "kb1" or mode == "kb2":
+		var pid: int = 1 if mode == "kb1" else 2
+		var act: StringName = get_action_name(base_id, pid)
+		var ev: InputEventKey = get_key_event(act)
+		if ev == null:
+			return "—"
+		var code: Key = ev.keycode if ev.keycode != KEY_NONE else ev.physical_keycode
+		var s: String = OS.get_keycode_string(code)
+		match s:
+			"Up":
+				return "↑"
+			"Down":
+				return "↓"
+			"Left":
+				return "←"
+			"Right":
+				return "→"
+			"Space":
+				return "Espace"
+			"Return", "Enter":
+				return "Entrée"
+			_:
+				return s if not s.is_empty() else "—"
+	# Mode manette uniquement (jamais de touche clavier)
+	match base_id:
+		"move_up":
+			return "Haut"
+		"move_down":
+			return "Bas"
+		"move_left":
+			return "Gauche"
+		"move_right":
+			return "Droite"
+		_:
+			var act_j: StringName = get_action_name(base_id, 1)
+			var joys: Array[InputEvent] = get_joy_events(act_j)
+			if joys.is_empty():
+				return "—"
+			return format_joy_event(joys[0])
 
 
 static func save_to_disk() -> void:

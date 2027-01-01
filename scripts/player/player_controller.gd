@@ -4,6 +4,9 @@ extends CharacterBody2D
 signal health_changed(current: int, maximum: int)
 signal mana_changed(current: int, maximum: int)
 signal guard_changed(current: float, maximum: float)
+signal awakening_changed(current: float, maximum: float)
+signal stand_changed(active: bool, stand_name: String)
+signal awakening_flash_requested(dim_alpha: float, dim_duration: float)
 signal attack_started(attack_name: String)
 signal player_damaged(amount: int)
 signal player_knocked_out(player_id: int)
@@ -23,7 +26,8 @@ const SFX_GUARD: AudioStream = preload("res://assets/sounds/guard_block.wav")
 const SFX_SPECIAL: AudioStream = preload("res://assets/sounds/special_cast.wav")
 const SFX_KO: AudioStream = preload("res://assets/sounds/ko_impact.wav")
 
-enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD, STUNNED, GRAB, GRAB_WHIFF, THROW, THROWN }
+enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD, STUNNED, GRAB, GRAB_WHIFF, THROW, THROWN, COUNTER_STANCE, STAND_ACTIVATE }
+enum CounterKind { NONE, PHYSICAL_FIRE, BLAST_REFLECT, GRAB_COUNTER }
 
 @export var player_id: int = 1
 @export var character_data: CharacterData
@@ -63,6 +67,15 @@ enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD, STUNNED, 
 @export var grab_throw_force: Vector2 = Vector2(460.0, 290.0)
 @export var grab_knockdown_duration: float = 0.85
 
+@export_group("Contre-Attaque (Issa)")
+@export var counter_stance_duration: float = 0.85
+@export var counter_fire_spawn_delay: float = 0.09
+
+@export_group("Dash-Kick Solaire (Hikari)")
+@export var solar_dash_speed: float = 720.0
+@export var solar_dash_delay: float = 0.065
+@export var solar_dash_duration: float = 0.34
+
 @onready var shadow: Sprite2D = $Shadow
 @onready var visual_root: Node2D = $VisualRoot
 @onready var animated_sprite: AnimatedSprite2D = $VisualRoot/AnimatedSprite2D
@@ -71,6 +84,7 @@ enum State { NORMAL, ATTACK, CHARGE, HIT, KNOCKDOWN, GETUP, KO, GUARD, STUNNED, 
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var hitbox: Area2D = $AttackPivot/Hitbox
 @onready var state_machine: Node = $StateMachine
+@onready var awakening: AwakeningComponent = get_node_or_null("Awakening") as AwakeningComponent
 
 var hp: int = 100
 var mp: int = 100
@@ -82,7 +96,8 @@ var is_attacking: bool:
 	get:
 		return state in [
 			State.ATTACK, State.HIT, State.KNOCKDOWN, State.GETUP, State.KO,
-			State.GUARD, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN
+			State.GUARD, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN,
+			State.COUNTER_STANCE, State.STAND_ACTIVATE
 		]
 
 var is_invulnerable: bool:
@@ -124,6 +139,19 @@ var _stun_shake_time: float = 0.0
 var _grab_timer: float = 0.0
 var carried_item: Node2D
 var fire_pillar: Node2D
+var _holding_fire_pose: bool = false
+var _counter_kind: CounterKind = CounterKind.NONE
+var _counter_timer: float = 0.0
+var _counter_pulse_time: float = 0.0
+var _pending_counter_atk: AttackData
+var _fire_spawn_timer: float = 0.0
+var _dash_kick_delay: float = 0.0
+var _dash_kick_timer: float = 0.0
+var _dash_kick_atk: AttackData
+var _dash_kick_hit_targets: Array[Node] = []
+var stand_active: bool:
+	get:
+		return awakening != null and awakening.is_active
 var _grab_target: PlayerController
 var _grabber: PlayerController
 
@@ -144,9 +172,58 @@ func _ready() -> void:
 	_sfx_player.volume_db = -3.0
 	add_child(_sfx_player)
 
+	_ensure_awakening_component()
+
 	health_changed.emit(hp, max_hp)
 	mana_changed.emit(mp, max_mp)
 	guard_changed.emit(guard_gauge, guard_max)
+
+
+func _ensure_awakening_component() -> void:
+	if awakening == null:
+		awakening = AwakeningComponent.new()
+		awakening.name = "Awakening"
+		add_child(awakening)
+	if not awakening.awakening_changed.is_connected(_on_awakening_changed):
+		awakening.awakening_changed.connect(_on_awakening_changed)
+	if not awakening.awakening_state_changed.is_connected(_on_awakening_state_changed):
+		awakening.awakening_state_changed.connect(_on_awakening_state_changed)
+	awakening.setup(self)
+
+
+func _on_awakening_changed(current: float, maximum: float) -> void:
+	awakening_changed.emit(current, maximum)
+
+
+func _on_awakening_state_changed(active: bool, stand_name: String, dim_alpha: float, dim_duration: float) -> void:
+	stand_changed.emit(active, stand_name)
+	if active and dim_alpha > 0.0:
+		awakening_flash_requested.emit(dim_alpha, dim_duration)
+
+
+func reset_for_round() -> void:
+	if awakening != null:
+		awakening.reset_for_round()
+
+
+func apply_repulsion(push_dir: int, force: Vector2) -> void:
+	if hp <= 0 or is_invulnerable or state == State.THROWN:
+		return
+	_release_held_target_if_any()
+	_set_charge_aura(false)
+	_holding_fire_pose = false
+	_dash_kick_delay = 0.0
+	_dash_kick_timer = 0.0
+	_dash_kick_hit_targets.clear()
+	var dir: int = push_dir if push_dir != 0 else -facing
+	_knockback_velocity = Vector2(float(dir) * force.x, 0.0)
+	if force.y > 0.0:
+		z_velocity = maxf(z_velocity, force.y)
+	state = State.HIT
+	_hit_flash_timer = 0.07
+	_hit_flash_color = Color(1.9, 1.75, 1.15, 1.0)
+	_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(0.0, -48.0))
+	_play_anim(&"hit")
 
 
 func apply_character_data(data: CharacterData) -> void:
@@ -154,6 +231,8 @@ func apply_character_data(data: CharacterData) -> void:
 		return
 	character_data = data
 	_load_stats_from_character_data(data)
+	if awakening != null:
+		awakening.reset_for_round()
 	hp = max_hp
 	mp = max_mp
 	guard_gauge = guard_max
@@ -199,8 +278,16 @@ func set_controls_locked(locked: bool) -> void:
 	controls_locked = locked
 	if locked:
 		_set_charge_aura(false)
-		if state in [State.CHARGE, State.GUARD]:
+		_holding_fire_pose = false
+		_counter_kind = CounterKind.NONE
+		_counter_timer = 0.0
+		_fire_spawn_timer = 0.0
+		_dash_kick_delay = 0.0
+		_dash_kick_timer = 0.0
+		_dash_kick_hit_targets.clear()
+		if state in [State.CHARGE, State.GUARD, State.COUNTER_STANCE]:
 			state = State.NORMAL
+			animated_sprite.modulate = Color.WHITE
 		velocity = Vector2.ZERO
 		is_running = false
 		_play_anim(&"idle")
@@ -212,7 +299,15 @@ func _physics_process(delta: float) -> void:
 		_dust_cooldown = maxf(0.0, _dust_cooldown - delta)
 	_update_guard_and_stun(delta)
 	_update_grab_states(delta)
+	_update_counter_state(delta)
+	if awakening != null:
+		awakening.process_step(delta)
+	_update_solar_dash(delta)
 	_update_knockdown_and_invuln(delta)
+	if _holding_fire_pose and _fire_spawn_timer <= 0.0 and not is_instance_valid(fire_pillar):
+		_holding_fire_pose = false
+		if state == State.ATTACK and not animated_sprite.is_playing():
+			state = State.NORMAL
 	if controls_locked:
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -288,6 +383,85 @@ func _update_grab_states(delta: float) -> void:
 			state = State.NORMAL
 
 
+func _update_counter_state(delta: float) -> void:
+	if _fire_spawn_timer > 0.0:
+		_fire_spawn_timer = maxf(0.0, _fire_spawn_timer - delta)
+		if _fire_spawn_timer <= 0.0 and state == State.ATTACK and _holding_fire_pose:
+			_spawn_issa_fire_pillar(_pending_counter_atk)
+	if state != State.COUNTER_STANCE:
+		return
+	_counter_timer = maxf(0.0, _counter_timer - delta)
+	_counter_pulse_time += delta
+	if _hit_flash_timer <= 0.0:
+		var glow: float = 1.0 + 0.3 * absf(sin(_counter_pulse_time * 14.0))
+		if _counter_kind == CounterKind.BLAST_REFLECT:
+			animated_sprite.modulate = Color(0.85, glow * 1.12, glow * 1.25, 1.0)
+		else:
+			animated_sprite.modulate = Color(glow * 1.15, 0.88, 0.85, 1.0)
+	if _counter_timer <= 0.0:
+		animated_sprite.modulate = Color.WHITE
+		_counter_kind = CounterKind.NONE
+		state = State.NORMAL
+
+
+func _update_solar_dash(delta: float) -> void:
+	if _dash_kick_delay <= 0.0 and _dash_kick_timer <= 0.0:
+		return
+	if state != State.ATTACK:
+		_dash_kick_delay = 0.0
+		_dash_kick_timer = 0.0
+		_dash_kick_hit_targets.clear()
+		return
+	if _dash_kick_delay > 0.0:
+		_dash_kick_delay = maxf(0.0, _dash_kick_delay - delta)
+		if _dash_kick_delay <= 0.0:
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-18.0 * float(facing), 0.0))
+		return
+	_dash_kick_timer = maxf(0.0, _dash_kick_timer - delta)
+	var dash_spd: float = _dash_kick_atk.projectile_speed if (_dash_kick_atk != null and _dash_kick_atk.projectile_speed > 100.0) else solar_dash_speed
+	velocity = Vector2(float(facing) * dash_spd, 0.0)
+	move_and_slide()
+	if _dust_cooldown <= 0.0:
+		_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-22.0 * float(facing), 0.0))
+		_dust_cooldown = 0.09
+	_check_solar_dash_hits()
+	if _dash_kick_timer <= 0.0:
+		velocity = Vector2.ZERO
+		_dash_kick_hit_targets.clear()
+
+
+func _check_solar_dash_hits() -> void:
+	var dmg: int = _dash_kick_atk.damage if _dash_kick_atk != null else 14
+	var hit_info: Dictionary = {
+		"direction": facing,
+		"attacker": self,
+		"is_projectile": false,
+		"knockback": _dash_kick_atk.knockback if _dash_kick_atk != null else Vector2(480.0, 220.0),
+		"guard_knockback_ratio": _dash_kick_atk.guard_knockback_ratio if _dash_kick_atk != null else 0.55,
+		"guard_damage": _dash_kick_atk.guard_damage if _dash_kick_atk != null else 38.0,
+		"causes_knockdown": _dash_kick_atk.causes_knockdown if _dash_kick_atk != null else true,
+		"knockdown_duration": _dash_kick_atk.knockdown_duration if _dash_kick_atk != null else 0.8,
+		"hitstop_duration": _dash_kick_atk.hitstop_duration if _dash_kick_atk != null else 0.07,
+	}
+	for node: Node in get_tree().get_nodes_in_group("players"):
+		if not (node is PlayerController):
+			continue
+		var target: PlayerController = node as PlayerController
+		if target == self or target in _dash_kick_hit_targets or target.hp <= 0 or target.is_invulnerable:
+			continue
+		var gap: Vector2 = target.global_position - global_position
+		if absf(gap.x) <= 62.0 and absf(gap.y) <= depth_hit_tolerance and absf(target.z_pos - z_pos) <= 95.0:
+			_dash_kick_hit_targets.append(target)
+			target.take_damage(dmg, hit_info)
+	for area: Area2D in hitbox.get_overlapping_areas():
+		var prop: Node = area.get_parent()
+		if prop == null or prop == self or prop in _dash_kick_hit_targets:
+			continue
+		if prop.has_method("take_hit"):
+			_dash_kick_hit_targets.append(prop)
+			prop.call("take_hit", 2)
+
+
 func _update_knockdown_and_invuln(delta: float) -> void:
 	if state == State.KNOCKDOWN and z_pos <= 0.0:
 		_knockdown_timer = maxf(0.0, _knockdown_timer - delta)
@@ -327,12 +501,17 @@ func _finish_getup() -> void:
 
 
 func _move(delta: float) -> void:
-	if state in [State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN]:
+	if state in [State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN, State.COUNTER_STANCE, State.STAND_ACTIVATE]:
 		velocity = Vector2.ZERO
 		is_running = false
 		_was_running = false
 		if state != State.THROWN:
 			move_and_slide()
+		return
+
+	if _dash_kick_delay > 0.0 or _dash_kick_timer > 0.0:
+		is_running = false
+		_was_running = false
 		return
 
 	# Applique le recul (knockback) pendant HIT / KNOCKDOWN / GETUP / KO / STUNNED / GUARD
@@ -360,17 +539,21 @@ func _move(delta: float) -> void:
 	if is_charging:
 		direction = Vector2.ZERO
 
-	if is_instance_valid(fire_pillar):
+	if is_instance_valid(fire_pillar) or _holding_fire_pose:
 		direction = Vector2.ZERO
 
 	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
 
 	var joy_dev: int = ControlsConfig.get_player_device(player_id)
 	var stick: Vector2 = Vector2.ZERO
-	if joy_dev >= 0:
+	var pads: PackedInt32Array = Input.get_connected_joypads()
+	var pad: int = joy_dev
+	if not pads.has(pad) and pads.size() >= player_id:
+		pad = pads[player_id - 1]
+	if pads.has(pad):
 		stick = Vector2(
-			Input.get_joy_axis(joy_dev, JOY_AXIS_LEFT_X),
-			Input.get_joy_axis(joy_dev, JOY_AXIS_LEFT_Y)
+			Input.get_joy_axis(pad, JOY_AXIS_LEFT_X),
+			Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y)
 		)
 	var run_action: StringName = get_input_action("run")
 	var run_pressed: bool = InputMap.has_action(run_action) and Input.is_action_pressed(run_action)
@@ -398,7 +581,7 @@ func _move(delta: float) -> void:
 
 # Saut simulé + Saut boosté (système Personne A)
 func _jump(delta: float) -> void:
-	if not is_attacking and not is_instance_valid(fire_pillar) and Input.is_action_just_pressed(get_input_action("jump")):
+	if not is_attacking and not is_instance_valid(fire_pillar) and not _holding_fire_pose and Input.is_action_just_pressed(get_input_action("jump")):
 		if z_pos == 0.0:
 			z_velocity = jump_velocity
 			_play_sfx(SFX_JUMP)
@@ -463,15 +646,18 @@ func _attack(delta: float) -> void:
 	if pressed_special and not is_attacking and mp >= sp_cost:
 		_sync_facing_from_input()
 		_set_charge_aura(false)
-		state = State.ATTACK
 		combo_queued = false
 		combo_step = 0
 		mp -= sp_cost
 		mana_changed.emit(mp, max_mp)
-		_play_anim(sp_anim)
-		attack_started.emit(String(sp_anim))
-		_play_sfx(sp_sfx)
-		_shoot(sp_atk)
+		if character_data != null and character_data.id == "issa":
+			_enter_issa_counter_stance(sp_atk)
+		else:
+			state = State.ATTACK
+			_play_anim(sp_anim)
+			attack_started.emit(String(sp_anim))
+			_play_sfx(sp_sfx)
+			_shoot(sp_atk)
 		return
 
 	if not Input.is_action_just_pressed(get_input_action("attack")):
@@ -509,10 +695,13 @@ func _attack(delta: float) -> void:
 		combo_step = 0
 		mp -= sp_cost
 		mana_changed.emit(mp, max_mp)
-		_play_anim(sp_anim)
-		attack_started.emit(String(sp_anim))
-		_play_sfx(sp_sfx)
-		_shoot(sp_atk)
+		if character_data != null and character_data.id == "issa":
+			_enter_issa_counter_stance(sp_atk)
+		else:
+			_play_anim(sp_anim)
+			attack_started.emit(String(sp_anim))
+			_play_sfx(sp_sfx)
+			_shoot(sp_atk)
 	else:
 		combo_step = 1
 		var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
@@ -673,6 +862,19 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 	var hitstop_dur: float = float(hit_info.get("hitstop_duration", 0.045))
 	var unblockable: bool = bool(hit_info.get("unblockable", false))
 
+	# Postures de Contre-Attaque d'Issa :
+	# - PHYSICAL_FIRE : touché au corps-à-corps -> frappe au sol + Colonne de Feu accroupie
+	# - BLAST_REFLECT : touché par un blast -> renvoi force ×2 et vitesse ×2 !
+	var is_proj: bool = bool(hit_info.get("is_projectile", false))
+	if state == State.COUNTER_STANCE:
+		if _counter_kind == CounterKind.PHYSICAL_FIRE and not is_proj:
+			_trigger_issa_fire_counter(hit_dir)
+			return
+		elif _counter_kind == CounterKind.BLAST_REFLECT and is_proj:
+			var proj_node: Node = hit_info.get("projectile", null) as Node
+			_trigger_issa_blast_reflect(hit_dir, proj_node)
+			return
+
 	var blocked: bool = (not unblockable) and _can_auto_guard(hit_dir)
 	if blocked:
 		_guard_regen_delay_timer = guard_regen_delay
@@ -712,6 +914,13 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 		return
 
 	# Coup non bloqué
+	_holding_fire_pose = false
+	_counter_kind = CounterKind.NONE
+	_counter_timer = 0.0
+	_fire_spawn_timer = 0.0
+	_dash_kick_delay = 0.0
+	_dash_kick_timer = 0.0
+	_dash_kick_hit_targets.clear()
 	visual_root.position.x = 0.0
 	hp = maxi(hp - amount, 0)
 	health_changed.emit(hp, max_hp)
@@ -732,6 +941,8 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 		_spawn_floating_text("-%d" % amount, Color(1.0, 0.88, 0.3, 1.0), 1.05)
 
 	if hp == 0:
+		if awakening != null:
+			awakening.deactivate(true)
 		state = State.KO
 		is_leaping = false
 		_set_charge_aura(false)
@@ -765,6 +976,8 @@ func _punch(atk_data: AttackData, fallback_damage: int) -> void:
 	var damage_amount: int = atk_data.damage if atk_data != null else fallback_damage
 	var hit_info: Dictionary = {
 		"direction": facing,
+		"attacker": self,
+		"is_projectile": false,
 		"knockback": atk_data.knockback if atk_data != null else Vector2(140.0, 0.0),
 		"guard_knockback_ratio": atk_data.guard_knockback_ratio if atk_data != null else 0.45,
 		"guard_damage": atk_data.guard_damage if atk_data != null else (35.0 if combo_step >= 3 else 20.0),
@@ -806,6 +1019,8 @@ func _update_animation() -> void:
 			animation = &"jump"
 	elif velocity.length() > 10.0:
 		animation = &"run" if is_running else &"walk"
+	elif stand_active and animated_sprite.sprite_frames != null and animated_sprite.sprite_frames.has_animation(&"stand_idle"):
+		animation = &"stand_idle"
 
 	if animated_sprite.animation != animation:
 		_play_anim(animation)
@@ -833,10 +1048,12 @@ func _apply_facing() -> void:
 
 
 func _on_animation_finished() -> void:
-	if state in [State.KO, State.GUARD, State.KNOCKDOWN, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN]:
+	if state in [State.KO, State.GUARD, State.KNOCKDOWN, State.STUNNED, State.GRAB, State.GRAB_WHIFF, State.THROW, State.THROWN, State.COUNTER_STANCE, State.STAND_ACTIVATE]:
 		return
 	if state == State.GETUP:
 		_finish_getup()
+		return
+	if state == State.ATTACK and _holding_fire_pose and (_fire_spawn_timer > 0.0 or is_instance_valid(fire_pillar)):
 		return
 	var max_combo: int = character_data.combo_attacks.size() if (character_data != null and not character_data.combo_attacks.is_empty()) else 3
 	if state == State.ATTACK and combo_queued and combo_step < max_combo:
@@ -855,6 +1072,93 @@ func _on_animation_finished() -> void:
 		state = State.NORMAL
 
 
+func _enter_issa_counter_stance(sp_atk: AttackData) -> void:
+	var dir_input: Vector2 = Input.get_vector(
+		get_input_action("move_left"), get_input_action("move_right"),
+		get_input_action("move_up"), get_input_action("move_down")
+	)
+	var chosen_kind: CounterKind = CounterKind.PHYSICAL_FIRE
+	if absf(dir_input.x) > 0.35 and absf(dir_input.x) >= absf(dir_input.y):
+		chosen_kind = CounterKind.BLAST_REFLECT
+	elif dir_input.y < -0.35:
+		# Prêt pour la Posture Grab (en attendant les sprites Grab, bascule en contre physique si non assigné)
+		chosen_kind = CounterKind.PHYSICAL_FIRE
+
+	state = State.COUNTER_STANCE
+	_counter_kind = chosen_kind
+	_counter_timer = counter_stance_duration
+	_counter_pulse_time = 0.0
+	_pending_counter_atk = sp_atk
+	velocity = Vector2.ZERO
+	is_running = false
+	_play_sfx(SFX_GUARD)
+	if chosen_kind == CounterKind.BLAST_REFLECT:
+		_play_anim_fallback(&"counter_blast_stance", &"guard")
+		_spawn_floating_text("PARADE BLAST!", Color(0.42, 0.92, 1.0, 1.0), 1.05)
+	else:
+		_play_anim_fallback(&"counter_stance", &"guard")
+		_spawn_floating_text("POSTURE FEU!", Color(1.0, 0.42, 0.22, 1.0), 1.05)
+
+
+func _trigger_issa_fire_counter(incoming_hit_dir: int) -> void:
+	_counter_timer = 0.0
+	_counter_kind = CounterKind.NONE
+	animated_sprite.modulate = Color.WHITE
+	facing = -incoming_hit_dir
+	_apply_facing()
+	state = State.ATTACK
+	combo_step = 0
+	combo_queued = false
+	_holding_fire_pose = true
+	_fire_spawn_timer = counter_fire_spawn_delay
+	_invuln_timer = maxf(_invuln_timer, 0.28)
+	var sp_sfx: AudioStream = _pending_counter_atk.sfx if (_pending_counter_atk != null and _pending_counter_atk.sfx != null) else SFX_SPECIAL
+	_play_anim(&"special")
+	attack_started.emit("special")
+	_play_sfx(sp_sfx)
+	_trigger_impact_juice(0.075, 6.2)
+	_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(18.0 * float(facing), -46.0))
+	_spawn_floating_text("COUNTER!", Color(1.0, 0.34, 0.14, 1.0), 1.4)
+
+
+func _trigger_issa_blast_reflect(incoming_hit_dir: int, proj_node: Node) -> void:
+	_counter_timer = 0.0
+	_counter_kind = CounterKind.NONE
+	animated_sprite.modulate = Color.WHITE
+	facing = -incoming_hit_dir
+	_apply_facing()
+	state = State.ATTACK
+	combo_step = 0
+	combo_queued = false
+	_holding_fire_pose = false
+	_invuln_timer = maxf(_invuln_timer, 0.22)
+	if proj_node != null and is_instance_valid(proj_node) and proj_node.has_method("reflect_by"):
+		var reflect_tint: Color = character_data.ki_color if character_data != null else Color(1.0, 0.36, 0.14, 1.0)
+		proj_node.call("reflect_by", self, 2.0, 2.0, reflect_tint)
+	var sp_sfx: AudioStream = _pending_counter_atk.sfx if (_pending_counter_atk != null and _pending_counter_atk.sfx != null) else SFX_SPECIAL
+	_play_anim_fallback(&"counter_blast_reflect", &"special")
+	attack_started.emit("counter_blast_reflect")
+	_play_sfx(sp_sfx)
+	_trigger_impact_juice(0.085, 7.5)
+	_spawn_ground_vfx(BLOCK_SPARK_SCENE, Vector2(28.0 * float(facing), -48.0))
+	_spawn_floating_text("REFLECT x2!", Color(1.0, 0.72, 0.18, 1.0), 1.45)
+
+
+func _spawn_issa_fire_pillar(sp_atk: AttackData = null) -> void:
+	if get_parent() == null:
+		return
+	var pillar_script: GDScript = preload("res://scripts/combat/fire_pillar.gd")
+	var pillar: Node2D = pillar_script.new() as Node2D
+	fire_pillar = pillar
+	_holding_fire_pose = true
+	pillar.position = position + Vector2(float(facing) * 65.0, 1.0)
+	pillar.set("caster", self)
+	pillar.set("direction", facing)
+	if sp_atk != null:
+		pillar.set("damage", sp_atk.damage)
+	get_parent().add_child(pillar)
+
+
 func _shoot(sp_atk: AttackData = null) -> void:
 	if get_parent() == null:
 		return
@@ -871,15 +1175,17 @@ func _shoot(sp_atk: AttackData = null) -> void:
 		return
 
 	if character_data != null and character_data.id == "issa":
-		var pillar_script: GDScript = preload("res://scripts/combat/fire_pillar.gd")
-		var pillar: Node2D = pillar_script.new() as Node2D
-		fire_pillar = pillar
-		pillar.position = position + Vector2(float(facing) * 65.0, 1.0)
-		pillar.set("caster", self)
-		pillar.set("direction", facing)
-		if sp_atk != null:
-			pillar.set("damage", sp_atk.damage)
-		get_parent().add_child(pillar)
+		_pending_counter_atk = sp_atk
+		_holding_fire_pose = true
+		_fire_spawn_timer = counter_fire_spawn_delay
+		return
+
+	if character_data != null and character_data.id == "hikari":
+		_dash_kick_atk = sp_atk
+		_dash_kick_delay = solar_dash_delay
+		_dash_kick_timer = solar_dash_duration
+		_dash_kick_hit_targets.clear()
+		velocity = Vector2.ZERO
 		return
 
 	var ball: Node = PROJECTILE.instantiate()

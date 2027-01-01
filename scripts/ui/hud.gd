@@ -34,6 +34,10 @@ var _p2_combo_timer: float = 0.0
 var _p1_trail_tween: Tween
 var _p2_trail_tween: Tween
 var _banner_tween: Tween
+var _p1_base_name: String = "P1"
+var _p2_base_name: String = "P2"
+var _dim_overlay: ColorRect
+var _dim_tween: Tween
 
 
 func _ready() -> void:
@@ -43,8 +47,19 @@ func _ready() -> void:
 	p1_combo_label.visible = false
 	p2_combo_label.visible = false
 	banner_label.visible = false
+	_setup_awakening_dimmer()
 	_apply_roster_metadata()
 	_auto_bind_arena_players.call_deferred()
+
+
+func _setup_awakening_dimmer() -> void:
+	_dim_overlay = ColorRect.new()
+	_dim_overlay.name = "AwakeningDimmer"
+	_dim_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim_overlay.color = Color(0.02, 0.02, 0.06, 0.0)
+	add_child(_dim_overlay)
+	move_child(_dim_overlay, 0)
 
 
 func _apply_roster_metadata() -> void:
@@ -54,6 +69,8 @@ func _apply_roster_metadata() -> void:
 	var p2_id: String = String(p2_data["id"])
 	p1_name_label.text = "P1 — %s" % String(p1_data["name"])
 	p2_name_label.text = "%s — P2" % String(p2_data["name"])
+	_p1_base_name = p1_name_label.text
+	_p2_base_name = p2_name_label.text
 	var p1_tex: Texture2D = CharacterRoster.load_portrait_for(p1_id)
 	if p1_tex != null:
 		p1_portrait.texture = p1_tex
@@ -115,6 +132,13 @@ func _connect_player_signals(player: Node, slot: int) -> void:
 		var cb_guard: Callable = _on_p1_guard_changed if slot == 1 else _on_p2_guard_changed
 		if not player.is_connected("guard_changed", cb_guard):
 			player.connect("guard_changed", cb_guard)
+	if player.has_signal("stand_changed"):
+		var cb_stand: Callable = _on_p1_stand_changed if slot == 1 else _on_p2_stand_changed
+		if not player.is_connected("stand_changed", cb_stand):
+			player.connect("stand_changed", cb_stand)
+	if player.has_signal("awakening_flash_requested"):
+		if not player.is_connected("awakening_flash_requested", play_awakening_dim):
+			player.connect("awakening_flash_requested", play_awakening_dim)
 	if player.has_signal("player_damaged"):
 		# Si P1 prend un coup, c'est le combo de P2 qui augmente (et inversement)
 		var cb_dmg: Callable = _on_p1_damaged if slot == 1 else _on_p2_damaged
@@ -213,6 +237,38 @@ func _on_p1_guard_changed(current: float, maximum: float) -> void:
 
 func _on_p2_guard_changed(current: float, maximum: float) -> void:
 	_update_guard_bar(p2_guard_bar, current, maximum)
+
+
+func play_awakening_dim(dim_alpha: float = 0.48, duration: float = 0.42) -> void:
+	if _dim_overlay == null:
+		return
+	if _dim_tween != null:
+		_dim_tween.kill()
+	_dim_overlay.color = Color(0.02, 0.02, 0.06, clampf(dim_alpha, 0.0, 0.85))
+	_dim_tween = create_tween()
+	_dim_tween.set_ignore_time_scale(true)
+	_dim_tween.tween_interval(maxf(0.05, duration * 0.45))
+	_dim_tween.tween_property(_dim_overlay, "color:a", 0.0, maxf(0.12, duration * 0.55)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _on_p1_stand_changed(active: bool, stand_name: String) -> void:
+	if active:
+		p1_name_label.text = "%s  ★ %s" % [_p1_base_name, stand_name]
+		p1_name_label.modulate = Color(1.0, 0.9, 0.42, 1.0)
+		show_banner(stand_name + "!", 0.95, Color(1.0, 0.9, 0.42, 1.0))
+	else:
+		p1_name_label.text = _p1_base_name
+		p1_name_label.modulate = Color.WHITE
+
+
+func _on_p2_stand_changed(active: bool, stand_name: String) -> void:
+	if active:
+		p2_name_label.text = "%s ★  %s" % [stand_name, _p2_base_name]
+		p2_name_label.modulate = Color(1.0, 0.9, 0.42, 1.0)
+		show_banner(stand_name + "!", 0.95, Color(1.0, 0.9, 0.42, 1.0))
+	else:
+		p2_name_label.text = _p2_base_name
+		p2_name_label.modulate = Color.WHITE
 
 
 func _update_guard_bar(bar: ProgressBar, current: float, maximum: float) -> void:

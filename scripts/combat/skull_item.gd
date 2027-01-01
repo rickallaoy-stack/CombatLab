@@ -71,6 +71,8 @@ func _physics_process(delta: float) -> void:
 		Mode.THROWN:
 			position.x += float(direction) * SPEED * delta
 			travelled += SPEED * delta
+			if ProjectileRules.check(self, global_position.y):
+				return
 			for node: Node in get_tree().get_nodes_in_group("players"):
 				if not (node is PlayerController):
 					continue
@@ -90,6 +92,7 @@ func _touches(player: Node2D) -> bool:
 
 func throw_from(player: PlayerController) -> void:
 	mode = Mode.THROWN
+	add_to_group("projectiles")
 	direction = player.facing
 	player.carried_item = null
 	position = player.position + Vector2(float(direction) * 40.0, 0.0)

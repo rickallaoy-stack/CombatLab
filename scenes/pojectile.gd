@@ -16,6 +16,7 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 var direction: int = 1
 var shooter: Node
 var origin_y: float = 0.0
+var reflected: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var area: Area2D = $Area2D
@@ -38,6 +39,9 @@ func _process(delta: float) -> void:
 	position.x += float(direction) * speed * delta
 	if position.x < -120.0 or position.x > 1420.0:
 		queue_free()
+		return
+	if ProjectileRules.check(self, origin_y):
+		return
 
 
 func _on_area_entered(hit_area: Area2D) -> void:
@@ -59,14 +63,45 @@ func _on_area_entered(hit_area: Area2D) -> void:
 			"causes_knockdown": causes_knockdown,
 			"knockdown_duration": knockdown_duration,
 			"hitstop_duration": hitstop_duration,
+			"is_projectile": true,
+			"projectile": self,
+			"attacker": shooter,
 		}
 		target.call("take_damage", damage, hit_info)
+		if is_queued_for_deletion():
+			return
+		if reflected:
+			set_deferred("reflected", false)
+			return
 		_spawn_impact()
 		queue_free()
 	elif target.has_method("take_hit"):
 		target.call("take_hit", 1)
 		_spawn_impact()
 		queue_free()
+
+
+func reflect_by(reflector: Node2D, damage_mult: float = 2.0, speed_mult: float = 2.0, tint: Color = Color(1.0, 0.36, 0.14, 1.0)) -> void:
+	reflected = true
+	shooter = reflector
+	var new_dir: int = -direction if direction != 0 else 1
+	if reflector.get("facing") is int:
+		var rf: int = int(reflector.get("facing"))
+		if rf != 0:
+			new_dir = rf
+	direction = new_dir
+	damage = maxi(1, int(round(float(damage) * damage_mult)))
+	speed = speed * speed_mult
+	knockback = knockback * 1.35
+	guard_damage = guard_damage * 1.5
+	causes_knockdown = true
+	hitstop_duration = maxf(hitstop_duration, 0.075)
+	position = reflector.position + Vector2(float(direction) * 48.0, -48.0)
+	origin_y = reflector.global_position.y
+	scale = Vector2(minf(scale.x * 1.35, 2.2), minf(scale.y * 1.35, 2.2))
+	if sprite != null:
+		sprite.flip_h = direction < 0
+		sprite.modulate = tint
 
 
 func _spawn_impact() -> void:

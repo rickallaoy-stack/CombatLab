@@ -28,6 +28,10 @@ func _exit_tree() -> void:
 func _wire_match() -> void:
 	_p1 = find_child(\"Player1\", true, false)
 	_p2 = find_child(\"Player2\", true, false)
+	if _p1 != null and _p1.has_method(\"reset_for_round\"):
+		_p1.call(\"reset_for_round\")
+	if _p2 != null and _p2.has_method(\"reset_for_round\"):
+		_p2.call(\"reset_for_round\")
 	_set_players_locked(true)
 	if hud != null:
 		hud.bind_players(_p1, _p2)

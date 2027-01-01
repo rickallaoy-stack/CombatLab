@@ -60,6 +60,11 @@ extends Resource
 @export var combo_attacks: Array[AttackData] = []
 @export var special_attacks: Array[AttackData] = []
 
+@export_group("Stand / Éveil")
+@export var has_stand: bool = false
+@export var stand_name: String = ""
+@export var stand_color: Color = Color(1.0, 0.86, 0.32, 1.0)
+
 
 func get_combo_attack(step_1_based: int) -> AttackData:
 	var idx: int = step_1_based - 1

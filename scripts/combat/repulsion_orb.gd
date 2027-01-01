@@ -22,6 +22,8 @@ func _ready() -> void:
 	sprite.animation_finished.connect(queue_free)
 	sprite.play(&"orb")
 	sprite.modulate = Color(1.25, 1.25, 1.25, 1.0)
+	add_to_group("barriers")
+	set_meta("block", Vector2(100.0, 45.0))
 
 
 func _physics_process(_delta: float) -> void:

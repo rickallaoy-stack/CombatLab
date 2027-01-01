@@ -28,6 +28,8 @@ func _ready() -> void:
 	add_child(sprite)
 	sprite.animation_finished.connect(queue_free)
 	sprite.play(&"fire")
+	add_to_group("barriers")
+	set_meta("block", Vector2(55.0, 30.0))
 
 
 func _physics_process(_delta: float) -> void:

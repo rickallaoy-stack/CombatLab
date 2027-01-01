@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=43 format=3]
+[gd_resource type="SpriteFrames" load_steps=53 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_0.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_1.png" id="i1"]
@@ -36,6 +36,16 @@
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/charge/charge_2.png" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/special/special_0.png" id="sp0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/special/special_1.png" id="sp1"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/special/special_2.png" id="sp2"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/special/special_3.png" id="sp3"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/special/special_4.png" id="sp4"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_stance_0.png" id="cs0"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_stance_1.png" id="cs1"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_blast_stance_0.png" id="cbs0"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_blast_stance_1.png" id="cbs1"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_blast_reflect_0.png" id="cbr0"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_blast_reflect_1.png" id="cbr1"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/counter/counter_blast_reflect_2.png" id="cbr2"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/grab/grab_0.png" id="gr0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/grab/throw_0.png" id="th0"]
 [ext_resource type="Texture2D" path="res://assets/characters/issa/frames/hit/hit_0.png" id="h0"]
@@ -174,6 +184,42 @@ animations = [{
 }],
 "loop": true,
 "name": &"charge",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("cs0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("cs1")
+}],
+"loop": true,
+"name": &"counter_stance",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("cbs0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("cbs1")
+}],
+"loop": true,
+"name": &"counter_blast_stance",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.75,
+"texture": ExtResource("cbr0")
+}, {
+"duration": 1.35,
+"texture": ExtResource("cbr1")
+}, {
+"duration": 0.75,
+"texture": ExtResource("cbr2")
+}],
+"loop": false,
+"name": &"counter_blast_reflect",
 "speed": 10.0
 }, {
 "frames": [{
@@ -343,18 +389,24 @@ animations = [{
 "speed": 13.0
 }, {
 "frames": [{
-"duration": 0.75,
+"duration": 0.6,
 "texture": ExtResource("sp0")
 }, {
-"duration": 1.65,
+"duration": 0.5,
 "texture": ExtResource("sp1")
 }, {
-"duration": 0.65,
-"texture": ExtResource("i0")
+"duration": 0.6,
+"texture": ExtResource("sp2")
+}, {
+"duration": 0.9,
+"texture": ExtResource("sp3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sp4")
 }],
 "loop": false,
 "name": &"special",
-"speed": 11.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 0.5,

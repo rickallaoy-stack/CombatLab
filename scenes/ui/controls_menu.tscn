@@ -6,13 +6,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="4_transition"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 38
+font_size = 34
 font_color = Color(1, 0.88, 0.42, 1)
 outline_size = 7
 outline_color = Color(0.16, 0.05, 0.08, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.09, 0.08, 0.16, 0.92)
+bg_color = Color(0.09, 0.08, 0.16, 0.94)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -23,9 +23,9 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 content_margin_left = 24.0
-content_margin_top = 18.0
+content_margin_top = 16.0
 content_margin_right = 24.0
-content_margin_bottom = 18.0
+content_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
 bg_color = Color(0.16, 0.13, 0.24, 0.95)
@@ -38,10 +38,10 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 bg_color = Color(0.78, 0.24, 0.24, 1)
@@ -54,17 +54,17 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_col"]
 font_size = 15
 font_color = Color(1, 0.84, 0.42, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
-font_size = 17
+font_size = 16
 font_color = Color(0.94, 0.95, 1, 1)
 
 [node name="ControlsMenu" type="Control"]
@@ -95,7 +95,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.04, 0.1, 0.68)
+color = Color(0.05, 0.04, 0.1, 0.72)
 
 [node name="CenterMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -104,10 +104,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 140
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 140
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 20
 
 [node name="Card" type="PanelContainer" parent="CenterMargin"]
 layout_mode = 2
@@ -115,89 +115,173 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBox" type="VBoxContainer" parent="CenterMargin/Card"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="CenterMargin/Card/VBox"]
 layout_mode = 2
-text = "PERSONNALISATION DES COMMANDES"
+text = "COMMANDES & LISTE DES COUPS"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="Tabs" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
+[node name="ModeTabs" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="P1TabBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+[node name="MovesTabBtn" type="Button" parent="CenterMargin/Card/VBox/ModeTabs"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 42)
+custom_minimum_size = Vector2(280, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "JOUEUR 1 (P1)"
+text = "⚔ LISTE DES COUPS"
 
-[node name="P2TabBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+[node name="RebindTabBtn" type="Button" parent="CenterMargin/Card/VBox/ModeTabs"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 42)
+custom_minimum_size = Vector2(280, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "JOUEUR 2 (P2)"
+text = "⚙ CONFIGURER LES TOUCHES"
 
-[node name="DeviceBtn" type="Button" parent="CenterMargin/Card/VBox/Tabs"]
+[node name="MovesView" type="VBoxContainer" parent="CenterMargin/Card/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="SupportRow" type="HBoxContainer" parent="CenterMargin/Card/VBox/MovesView"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SupportKb1Btn" type="Button" parent="CenterMargin/Card/VBox/MovesView/SupportRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "⌨ CLAVIER J1"
+
+[node name="SupportKb2Btn" type="Button" parent="CenterMargin/Card/VBox/MovesView/SupportRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "⌨ CLAVIER J2"
+
+[node name="SupportJoyBtn" type="Button" parent="CenterMargin/Card/VBox/MovesView/SupportRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🎮 MANETTE"
+
+[node name="CharRow" type="HBoxContainer" parent="CenterMargin/Card/VBox/MovesView"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MovesScroll" type="ScrollContainer" parent="CenterMargin/Card/VBox/MovesView"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MovesList" type="VBoxContainer" parent="CenterMargin/Card/VBox/MovesView/MovesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RebindView" type="VBoxContainer" parent="CenterMargin/Card/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Tabs" type="HBoxContainer" parent="CenterMargin/Card/VBox/RebindView"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="P1TabBtn" type="Button" parent="CenterMargin/Card/VBox/RebindView/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "JOUEUR 1 (P1)"
+
+[node name="P2TabBtn" type="Button" parent="CenterMargin/Card/VBox/RebindView/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "JOUEUR 2 (P2)"
+
+[node name="DeviceBtn" type="Button" parent="CenterMargin/Card/VBox/RebindView/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "🎮 MANETTE P1 : Manette 1  ▸"
 
-[node name="JoyStatusLabel" type="Label" parent="CenterMargin/Card/VBox"]
+[node name="JoyStatusLabel" type="Label" parent="CenterMargin/Card/VBox/RebindView"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "🎮 Détection manettes..."
 horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="CenterMargin/Card/VBox"]
+[node name="PromptLabel" type="Label" parent="CenterMargin/Card/VBox/RebindView"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Clique sur une touche Clavier ou Manette pour la modifier"
 label_settings = SubResource("LabelSettings_prompt")
 horizontal_alignment = 1
 
-[node name="HeaderRow" type="HBoxContainer" parent="CenterMargin/Card/VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="CenterMargin/Card/VBox/RebindView"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ColAction" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+[node name="ColAction" type="Label" parent="CenterMargin/Card/VBox/RebindView/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ACTION"
 label_settings = SubResource("LabelSettings_col")
 
-[node name="ColKeyboard" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+[node name="ColKeyboard" type="Label" parent="CenterMargin/Card/VBox/RebindView/HeaderRow"]
 custom_minimum_size = Vector2(230, 0)
 layout_mode = 2
 text = "⌨ CLAVIER"
 label_settings = SubResource("LabelSettings_col")
 horizontal_alignment = 1
 
-[node name="ColGamepad" type="Label" parent="CenterMargin/Card/VBox/HeaderRow"]
+[node name="ColGamepad" type="Label" parent="CenterMargin/Card/VBox/RebindView/HeaderRow"]
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 text = "🎮 MANETTE"
 label_settings = SubResource("LabelSettings_col")
 horizontal_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="CenterMargin/Card/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="CenterMargin/Card/VBox/RebindView"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="BindingsList" type="VBoxContainer" parent="CenterMargin/Card/VBox/Scroll"]
+[node name="BindingsList" type="VBoxContainer" parent="CenterMargin/Card/VBox/RebindView/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -209,9 +293,9 @@ theme_override_constants/separation = 16
 
 [node name="ResetPlayerBtn" type="Button" parent="CenterMargin/Card/VBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 44)
+custom_minimum_size = Vector2(250, 42)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "↺ RÉINITIALISER PAR DÉFAUT"
@@ -222,12 +306,12 @@ size_flags_horizontal = 3
 
 [node name="BackBtn" type="Button" parent="CenterMargin/Card/VBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 44)
+custom_minimum_size = Vector2(250, 42)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "✓ SAUVEGARDER & RETOUR"
+text = "✓ RETOUR"
 
 [node name="ClickSfx" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
