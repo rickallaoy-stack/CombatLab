@@ -1,10 +1,505 @@
-[gd_scene format=3 uid="uid://dunapghu6qbj8"]
+[gd_scene format=3 uid="uid://bs8qou05ao6e4"]
 
-[ext_resource type="Script" uid="uid://ckjxuoi3heoj2" path="res://scripts/ui/character_select.gd" id="1_ci853"]
+[ext_resource type="Script" uid="uid://rghrj6vn22ph" path="res://scripts/ui/character_select.gd" id="1_select"]
+[ext_resource type="Texture2D" uid="uid://bxo1bu021efq6" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="SpriteFrames" uid="uid://ely3b0vjcj3j" path="res://assets/characters/fighter/fighter_frames.tres" id="3_frames"]
+[ext_resource type="AudioStream" uid="uid://dpp13mjmedg34" path="res://assets/sounds/ui_click.wav" id="4_click"]
+[ext_resource type="AudioStream" uid="uid://bhnebjdbw7jih" path="res://assets/sounds/punch_light.wav" id="5_confirm"]
+[ext_resource type="AudioStream" uid="uid://6syfffmhlntd" path="res://assets/music/char_select_loop.ogg" id="6_music"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="7_transition"]
 
-[node name="CharacterSelect" type="Control" unique_id=2009511486]
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 40
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 8
+outline_color = Color(0.18, 0.05, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_p1"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1, 0.08, 0.16, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.3, 0.3, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_player_tag"]
+font_color = Color(0.86, 0.84, 0.92, 0.9)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ready"]
+font_size = 20
+font_color = Color(0.42, 0.96, 0.52, 1)
+outline_size = 4
+outline_color = Color(0.06, 0.16, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_char_name"]
+font_size = 32
+font_color = Color(1, 0.95, 0.86, 1)
+outline_size = 5
+outline_color = Color(0.1, 0.06, 0.12, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_style"]
+font_color = Color(1, 0.82, 0.45, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stat_fill"]
+bg_color = Color(0.95, 0.76, 0.3, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16, 0.12, 0.22, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.78, 0.24, 0.24, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="LabelSettings" id="LabelSettings_vs"]
+font_size = 54
+font_color = Color(1, 0.86, 0.36, 1)
+outline_size = 10
+outline_color = Color(0.22, 0.04, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_p2"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1, 0.08, 0.16, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.28, 0.72, 0.96, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="CharacterSelect" type="Control" unique_id=537956505]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 1279.0
-offset_bottom = 724.0
-script = ExtResource("1_ci853")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_select")
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=282872377]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=1250956734]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.1, 0.62)
+
+[node name="MainMargin" type="MarginContainer" parent="." unique_id=804341411]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="RootVBox" type="VBoxContainer" parent="MainMargin" unique_id=576136041]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="MainMargin/RootVBox" unique_id=1544609261]
+layout_mode = 2
+text = "CHOIX DES COMBATTANTS"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="FightersRow" type="HBoxContainer" parent="MainMargin/RootVBox" unique_id=2083475532]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="P1Card" type="PanelContainer" parent="MainMargin/RootVBox/FightersRow" unique_id=504686677]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_p1")
+
+[node name="VBox" type="VBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card" unique_id=2100056483]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TagRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=1466962832]
+layout_mode = 2
+
+[node name="Tag" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/TagRow" unique_id=1316690902]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOUEUR 1  (Q / D + F)"
+label_settings = SubResource("LabelSettings_player_tag")
+
+[node name="P1ReadyBadge" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/TagRow" unique_id=539185478]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "PRÊT !"
+label_settings = SubResource("LabelSettings_ready")
+
+[node name="PreviewSlot" type="Control" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=1229929614]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="P1PreviewSprite" type="AnimatedSprite2D" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/PreviewSlot" unique_id=276645045]
+unique_name_in_owner = true
+texture_filter = 1
+position = Vector2(215, 195)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -47)
+
+[node name="P1NameLabel" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=960109266]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RYUJI"
+label_settings = SubResource("LabelSettings_char_name")
+horizontal_alignment = 1
+
+[node name="P1StyleLabel" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=593819081]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Karaté de Rue"
+label_settings = SubResource("LabelSettings_style")
+horizontal_alignment = 1
+
+[node name="Stats" type="VBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=1273979585]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PowerRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats" unique_id=166364552]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/PowerRow" unique_id=1962701781]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Force"
+
+[node name="P1PowerBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/PowerRow" unique_id=1940621887]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 80.0
+show_percentage = false
+
+[node name="SpeedRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats" unique_id=1748783994]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/SpeedRow" unique_id=2020917636]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Vitesse"
+
+[node name="P1SpeedBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/SpeedRow" unique_id=1114785636]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 75.0
+show_percentage = false
+
+[node name="DefRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats" unique_id=296718123]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/DefRow" unique_id=687631716]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Défense"
+
+[node name="P1DefBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/Stats/DefRow" unique_id=362153539]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 70.0
+show_percentage = false
+
+[node name="NavRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox" unique_id=766191892]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="P1PrevButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/NavRow" unique_id=1139255828]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "◀"
+
+[node name="P1LockButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/NavRow" unique_id=729102809]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "PRÊT (F)"
+
+[node name="P1NextButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P1Card/VBox/NavRow" unique_id=1327230152]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶"
+
+[node name="CenterVS" type="VBoxContainer" parent="MainMargin/RootVBox/FightersRow" unique_id=26922780]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+alignment = 1
+
+[node name="VsLabel" type="Label" parent="MainMargin/RootVBox/FightersRow/CenterVS" unique_id=2100107049]
+layout_mode = 2
+text = "VS"
+label_settings = SubResource("LabelSettings_vs")
+horizontal_alignment = 1
+
+[node name="P2Card" type="PanelContainer" parent="MainMargin/RootVBox/FightersRow" unique_id=1624744316]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_p2")
+
+[node name="VBox" type="VBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card" unique_id=1195525988]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TagRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=1312545633]
+layout_mode = 2
+
+[node name="P2ReadyBadge" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/TagRow" unique_id=743694910]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "PRÊT !"
+label_settings = SubResource("LabelSettings_ready")
+
+[node name="Tag" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/TagRow" unique_id=1806745725]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "(← / → + K)  JOUEUR 2"
+label_settings = SubResource("LabelSettings_player_tag")
+horizontal_alignment = 2
+
+[node name="PreviewSlot" type="Control" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=34969959]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="P2PreviewSprite" type="AnimatedSprite2D" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/PreviewSlot" unique_id=30502956]
+unique_name_in_owner = true
+texture_filter = 1
+position = Vector2(215, 195)
+scale = Vector2(2.1, 2.1)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -47)
+flip_h = true
+
+[node name="P2NameLabel" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=1326722364]
+unique_name_in_owner = true
+layout_mode = 2
+text = "KENJI"
+label_settings = SubResource("LabelSettings_char_name")
+horizontal_alignment = 1
+
+[node name="P2StyleLabel" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=1872354102]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Kickboxing Éclair"
+label_settings = SubResource("LabelSettings_style")
+horizontal_alignment = 1
+
+[node name="Stats" type="VBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=14166286]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PowerRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats" unique_id=351931941]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/PowerRow" unique_id=1368086988]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Force"
+
+[node name="P2PowerBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/PowerRow" unique_id=611700656]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 72.0
+show_percentage = false
+
+[node name="SpeedRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats" unique_id=2034030753]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/SpeedRow" unique_id=1057105785]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Vitesse"
+
+[node name="P2SpeedBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/SpeedRow" unique_id=1822746399]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 90.0
+show_percentage = false
+
+[node name="DefRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats" unique_id=1862488205]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/DefRow" unique_id=1683778992]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Défense"
+
+[node name="P2DefBar" type="ProgressBar" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/Stats/DefRow" unique_id=11806026]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/fill = SubResource("StyleBoxFlat_stat_fill")
+value = 65.0
+show_percentage = false
+
+[node name="NavRow" type="HBoxContainer" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox" unique_id=1197193231]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="P2PrevButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/NavRow" unique_id=1160890714]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "◀"
+
+[node name="P2LockButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/NavRow" unique_id=527573658]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "PRÊT (K)"
+
+[node name="P2NextButton" type="Button" parent="MainMargin/RootVBox/FightersRow/P2Card/VBox/NavRow" unique_id=460271677]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶"
+
+[node name="FooterBar" type="HBoxContainer" parent="MainMargin/RootVBox" unique_id=903541872]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="MainMargin/RootVBox/FooterBar" unique_id=615906459]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "◀ RETOUR"
+
+[node name="StageButton" type="Button" parent="MainMargin/RootVBox/FooterBar" unique_id=1446652941]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "ARÈNE : DOJO CRÉPUSCULE  ▸"
+
+[node name="StartFightButton" type="Button" parent="MainMargin/RootVBox/FooterBar" unique_id=403257739]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "LANCER LE COMBAT !"
+
+[node name="ClickSfx" type="AudioStreamPlayer" parent="." unique_id=1285632228]
+unique_name_in_owner = true
+stream = ExtResource("4_click")
+
+[node name="ConfirmSfx" type="AudioStreamPlayer" parent="." unique_id=1528542305]
+unique_name_in_owner = true
+stream = ExtResource("5_confirm")
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=797708263]
+unique_name_in_owner = true
+stream = ExtResource("6_music")
+volume_db = -10.0
+autoplay = true
+
+[node name="SceneTransition" parent="." unique_id=1025104263 instance=ExtResource("7_transition")]
+unique_name_in_owner = true

@@ -1,0 +1,217 @@
+[gd_scene format=3 uid="uid://ipwr2q52wup2"]
+
+[ext_resource type="Script" uid="uid://5xkx1ao4byuv" path="res://scripts/ui/animation_tester.gd" id="1_tester"]
+[ext_resource type="Texture2D" uid="uid://bxo1bu021efq6" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="SpriteFrames" uid="uid://ely3b0vjcj3j" path="res://assets/characters/fighter/fighter_frames.tres" id="3_frames"]
+[ext_resource type="Material" path="res://assets/characters/fighter/p2_palette_material.tres" id="4_p2_mat"]
+[ext_resource type="PackedScene" uid="uid://dw7xsvg0gynxa" path="res://assets/effects/dust_puff.tscn" id="5_dust"]
+[ext_resource type="PackedScene" uid="uid://3ka14w1df05e" path="res://assets/effects/hit_spark.tscn" id="6_hit"]
+[ext_resource type="PackedScene" uid="uid://cmhuuj6jts4py" path="res://assets/effects/block_spark.tscn" id="7_block"]
+[ext_resource type="PackedScene" uid="uid://dh8el15m40s1d" path="res://assets/effects/ki_projectile_vfx.tscn" id="8_ki"]
+[ext_resource type="PackedScene" uid="uid://bbanu37e8pqpn" path="res://assets/effects/floating_damage.tscn" id="9_dmg"]
+[ext_resource type="PackedScene" uid="uid://eli6y6mivcr0" path="res://assets/effects/charge_aura.tscn" id="10_charge"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/fighter2/fighter2_frames.tres" id="11_f2_frames"]
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0, 0, 0, 0.45, 0, 0, 0, 0.25, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.07, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.38, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="AnimationTester" type="Control" unique_id=420323626]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tester")
+p2_palette_material = ExtResource("4_p2_mat")
+dust_vfx_scene = ExtResource("5_dust")
+hit_vfx_scene = ExtResource("6_hit")
+block_vfx_scene = ExtResource("7_block")
+ki_vfx_scene = ExtResource("8_ki")
+floating_damage_scene = ExtResource("9_dmg")
+charge_aura_scene = ExtResource("10_charge")
+fighter1_frames = ExtResource("3_frames")
+fighter2_frames = ExtResource("11_f2_frames")
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=266940879]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StagePreview" type="Node2D" parent="." unique_id=1208557815]
+position = Vector2(400, 540)
+
+[node name="Shadow" type="Sprite2D" parent="StagePreview" unique_id=1072902718]
+scale = Vector2(2, 2)
+texture = SubResource("GradientTexture2D_shadow")
+
+[node name="PreviewSprite" type="AnimatedSprite2D" parent="StagePreview" unique_id=1977440477]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -47)
+
+[node name="VfxAnchor" type="Node2D" parent="StagePreview" unique_id=1971909748]
+unique_name_in_owner = true
+
+[node name="TopInfo" type="PanelContainer" parent="." unique_id=23254371]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 840.0
+offset_bottom = 74.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="InfoLabel" type="Label" parent="TopInfo" unique_id=1231697125]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Z/Q/S/D: Bouger | Shift: Courir | E: Saut | F: Combo | G: Garde | C: Charge | H: Spécial"
+
+[node name="SidePanel" type="PanelContainer" parent="." unique_id=833290579]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="SidePanel" unique_id=1193167129]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SidePanel/VBox" unique_id=845975636]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "TESTEUR ANIMATIONS & VFX (F6)"
+horizontal_alignment = 1
+
+[node name="ModeButton" type="Button" parent="SidePanel/VBox" unique_id=776040007]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mode : JOUABLE (Z/Q/S/D)"
+
+[node name="FighterButton" type="Button" parent="SidePanel/VBox" unique_id=1637915878]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Perso : RYUJI (Fighter 1)"
+
+[node name="ControlsRow" type="HBoxContainer" parent="SidePanel/VBox" unique_id=1670886951]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FlipButton" type="Button" parent="SidePanel/VBox/ControlsRow" unique_id=512783741]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Flip H"
+
+[node name="PaletteButton" type="Button" parent="SidePanel/VBox/ControlsRow" unique_id=1514717940]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Palette P1/P2"
+
+[node name="SpeedRow" type="HBoxContainer" parent="SidePanel/VBox" unique_id=977575130]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlowerButton" type="Button" parent="SidePanel/VBox/SpeedRow" unique_id=1499308376]
+unique_name_in_owner = true
+layout_mode = 2
+text = "  -  "
+
+[node name="SpeedLabel" type="Label" parent="SidePanel/VBox/SpeedRow" unique_id=2134174580]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Vitesse : 1.00x"
+horizontal_alignment = 1
+
+[node name="FasterButton" type="Button" parent="SidePanel/VBox/SpeedRow" unique_id=924280567]
+unique_name_in_owner = true
+layout_mode = 2
+text = "  +  "
+
+[node name="VfxRow" type="HBoxContainer" parent="SidePanel/VBox" unique_id=34535638]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HitVfxButton" type="Button" parent="SidePanel/VBox/VfxRow" unique_id=699928443]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hit"
+
+[node name="BlockVfxButton" type="Button" parent="SidePanel/VBox/VfxRow" unique_id=1178972277]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Block"
+
+[node name="DustVfxButton" type="Button" parent="SidePanel/VBox/VfxRow" unique_id=1760713570]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Dust"
+
+[node name="KiVfxButton" type="Button" parent="SidePanel/VBox/VfxRow" unique_id=1637043175]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ki"
+
+[node name="Scroll" type="ScrollContainer" parent="SidePanel/VBox" unique_id=2122139438]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AnimButtonsGrid" type="GridContainer" parent="SidePanel/VBox/Scroll" unique_id=498842865]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=1586311154]
+unique_name_in_owner = true

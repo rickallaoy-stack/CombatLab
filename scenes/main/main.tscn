@@ -1,12 +1,77 @@
-[gd_scene format=3 uid="uid://xxriclnr2qdr"]
+[gd_scene format=3 uid="uid://cv3rwgpu3hs3m"]
 
-[ext_resource type="PackedScene" uid="uid://d12nrqf07xj37" path="res://scenes/main/arena.tscn" id="1_arena"]
-[ext_resource type="PackedScene" uid="uid://dfrsrqop6xvh4" path="res://scenes/ui/hub.tscn" id="2_iuonh"]
+[ext_resource type="PackedScene" uid="uid://d1ayxce51xi45" path="res://scenes/main/arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="3_victory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4_pause"]
 
-[node name="Main" type="Node2D" unique_id=650106754]
+[sub_resource type="GDScript" id="GDScript_main_flow"]
+script/source = "extends Node2D
 
-[node name="Arena" parent="." unique_id=771621580 instance=ExtResource("1_arena")]
+@onready var hud: CombatHUD = $UILayer/HUD
+@onready var victory_screen: VictoryScreen = $UILayer/VictoryScreen
+@onready var pause_menu: PauseMenu = $UILayer/PauseMenu
 
-[node name="UILayer" type="CanvasLayer" parent="." unique_id=1965218449]
+var _p1: Node
+var _p2: Node
 
-[node name="HUB" parent="." unique_id=234736951 instance=ExtResource("2_iuonh")]
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	_wire_match.call_deferred()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _wire_match() -> void:
+	_p1 = find_child(\"Player1\", true, false)
+	_p2 = find_child(\"Player2\", true, false)
+	_set_players_locked(true)
+	if hud != null:
+		hud.bind_players(_p1, _p2)
+		if not hud.round_intro_finished.is_connected(_on_round_intro_finished):
+			hud.round_intro_finished.connect(_on_round_intro_finished)
+		hud.play_round_intro(1)
+	else:
+		_set_players_locked(false)
+	if _p1 != null and _p1.has_signal(\"player_knocked_out\"):
+		_p1.connect(\"player_knocked_out\", _on_player_ko)
+	if _p2 != null and _p2.has_signal(\"player_knocked_out\"):
+		_p2.connect(\"player_knocked_out\", _on_player_ko)
+
+
+func _on_round_intro_finished() -> void:
+	_set_players_locked(false)
+
+
+func _set_players_locked(locked: bool) -> void:
+	if _p1 != null and _p1.has_method(\"set_controls_locked\"):
+		_p1.call(\"set_controls_locked\", locked)
+	if _p2 != null and _p2.has_method(\"set_controls_locked\"):
+		_p2.call(\"set_controls_locked\", locked)
+
+
+func _on_player_ko(ko_player_id: int) -> void:
+	if pause_menu != null:
+		pause_menu.set_can_pause(false)
+	var winner_id: int = 2 if ko_player_id == 1 else 1
+	await get_tree().create_timer(1.75, true, false, true).timeout
+	Engine.time_scale = 1.0
+	if is_instance_valid(victory_screen):
+		victory_screen.show_winner(winner_id)
+"
+
+[node name="Main" type="Node2D" unique_id=2121753924]
+script = SubResource("GDScript_main_flow")
+
+[node name="Arena" parent="." unique_id=1859051894 instance=ExtResource("1_arena")]
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1295932926]
+
+[node name="HUD" parent="UILayer" unique_id=1725860258 instance=ExtResource("2_hud")]
+
+[node name="VictoryScreen" parent="UILayer" unique_id=293319157 instance=ExtResource("3_victory")]
+
+[node name="PauseMenu" parent="UILayer" unique_id=1582419544 instance=ExtResource("4_pause")]

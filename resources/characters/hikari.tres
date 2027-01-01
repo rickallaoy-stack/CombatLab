@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://b7lfj2p37vrct"]
+
+[ext_resource type="Script" uid="uid://co14r8fpnmfft" path="res://resources/characters/character_data.gd" id="1_char"]
+[ext_resource type="SpriteFrames" uid="uid://dbrufdfwrgtim" path="res://assets/characters/fighter2/fighter2_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" uid="uid://cr8r5y4k1mgvp" path="res://assets/characters/fighter2/frames/idle/idle_0.png" id="3_portrait"]
+[ext_resource type="Resource" uid="uid://citc87gxcajj7" path="res://resources/attacks/hikari_attack1.tres" id="4_atk1"]
+[ext_resource type="Resource" uid="uid://drhx85pl4yaiq" path="res://resources/attacks/hikari_attack2.tres" id="5_atk2"]
+[ext_resource type="Resource" uid="uid://drd3bcw5cad68" path="res://resources/attacks/hikari_attack3.tres" id="6_atk3"]
+[ext_resource type="Resource" uid="uid://bu8lao6g468mh" path="res://resources/attacks/hikari_special_ki.tres" id="7_sp1"]
+[ext_resource type="Script" uid="uid://dec7eipdj440f" path="res://resources/attacks/attack_data.gd" id="8_atk_script"]
+
+[resource]
+script = ExtResource("1_char")
+id = "hikari"
+display_name = "HIKARI"
+fighting_style = "Street Kickboxing"
+sprite_frames = ExtResource("2_frames")
+portrait_texture = ExtResource("3_portrait")
+accent_color = Color(0.98, 0.72, 0.24, 1)
+aura_color = Color(1, 0.78, 0.26, 1)
+ki_color = Color(1, 0.86, 0.42, 1)
+ui_power = 76
+ui_speed = 92
+ui_defense = 68
+combo_attacks = Array[ExtResource("8_atk_script")]([ExtResource("4_atk1"), ExtResource("5_atk2"), ExtResource("6_atk3")])
+special_attacks = Array[ExtResource("8_atk_script")]([ExtResource("7_sp1")])

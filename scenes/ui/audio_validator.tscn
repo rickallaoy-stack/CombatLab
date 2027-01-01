@@ -1,0 +1,483 @@
+[gd_scene format=3 uid="uid://8diw864m8b7m"]
+
+[ext_resource type="Script" uid="uid://do5wbc60ptrk3" path="res://scripts/ui/audio_validator.gd" id="1_val"]
+[ext_resource type="Texture2D" uid="uid://bxo1bu021efq6" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://y57a1qjtno7e" path="res://assets/environments/breakable_prop.tscn" id="3_crate"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 32
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 6
+outline_color = Color(0.15, 0.05, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.09, 0.08, 0.15, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.36, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.16, 0.13, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.78, 0.24, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_var_btn"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.12, 0.17, 0.28, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.78, 0.98, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="AudioValidator" type="Control" unique_id=731766406]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_val")
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=2024890633]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=1586790234]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.09, 0.58)
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1408554248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin" unique_id=2145977458]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/RootVBox" unique_id=1128160525]
+layout_mode = 2
+text = "JOUR 2 — VALIDATION MÉLODIES, SFX (V1/V2/V3) & DÉCOR INTERACTIF"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="NowPlayingLabel" type="Label" parent="Margin/RootVBox" unique_id=2001277208]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Clique sur V1 / V2 / V3 pour comparer Garde Bloquée, Spécial Ki et Impact K.O."
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="Margin/RootVBox" unique_id=525709813]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="MusicCard" type="PanelContainer" parent="Margin/RootVBox/Columns" unique_id=1012659078]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/MusicCard" unique_id=213766989]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=1527516212]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "🎵 THÈMES MUSICAUX"
+horizontal_alignment = 1
+
+[node name="PlayMainThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=1142070438]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ MENU — Dojo Erhu (CC0)"
+
+[node name="PlayCharSelectBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=531235274]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ CHOIX PERSO — Loop (CC0)"
+
+[node name="PlayBattleThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=812974117]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ MAP 1 DOJO — Before Final Strike"
+
+[node name="PlayStreetThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=2048847202]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ MAP 2 RUELLE — Cyberpunk Sonata (CC0)"
+
+[node name="AmbienceRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=565715189]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayDojoAmbBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/AmbienceRow" unique_id=580445897]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🍃 Amb. Dojo"
+
+[node name="PlayStreetAmbBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/AmbienceRow" unique_id=2013905340]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🌃 Amb. Ruelle"
+
+[node name="MetalPropRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=1380323595]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxMetalHitBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/MetalPropRow" unique_id=124074423]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🛢 Choc Métal"
+
+[node name="SfxMetalBreakBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox/MetalPropRow" unique_id=2141533732]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 Casse Métal"
+
+[node name="PlayBlastThemeBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=837851820]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "▶ THÈME DE BLAST / CLASH (150 BPM)"
+
+[node name="StopMusicBtn" type="Button" parent="Margin/RootVBox/Columns/MusicCard/VBox" unique_id=985622494]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "■ STOP MUSIQUE"
+
+[node name="SfxCard" type="PanelContainer" parent="Margin/RootVBox/Columns" unique_id=464004814]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.25
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Columns/SfxCard" unique_id=471655646]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll" unique_id=2080781741]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=1523842571]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "🔊 EFFETS SONORES (SFX)"
+horizontal_alignment = 1
+
+[node name="JumpRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=1200751375]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxJumpBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/JumpRow" unique_id=614585883]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Saut"
+
+[node name="SfxJumpBoostBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/JumpRow" unique_id=1955516656]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Saut Boosté (Woosh)"
+
+[node name="HitRow" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=684160073]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxPunchBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/HitRow" unique_id=1977430251]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Coup Léger"
+
+[node name="SfxHeavyBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/HitRow" unique_id=674589646]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🔊 Impact Lourd"
+
+[node name="SfxGuardBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=29488277]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "🛡️ GARDE BLOQUÉE (actif = V1)"
+
+[node name="GuardVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=408193938]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxGuardV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants" unique_id=618440426]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Acier"
+
+[node name="SfxGuardV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants" unique_id=1021438901]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Fer Sec"
+
+[node name="SfxGuardV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/GuardVariants" unique_id=364312596]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Cristallin"
+
+[node name="SfxSpecialBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=21487914]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "⚡ COUP SPÉCIAL KI (actif = V1)"
+
+[node name="SpecialVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=631343348]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxSpecialV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants" unique_id=775095305]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Hadouken"
+
+[node name="SfxSpecialV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants" unique_id=1646046054]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Plasma"
+
+[node name="SfxSpecialV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/SpecialVariants" unique_id=1420232180]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Ki Lourd"
+
+[node name="SfxKoBtn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=1957351090]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 IMPACT K.O. (actif = V1)"
+
+[node name="KoVariants" type="HBoxContainer" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox" unique_id=726713469]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxKoV1Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants" unique_id=1722960056]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V1 Arcade"
+
+[node name="SfxKoV2Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants" unique_id=1091847285]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V2 Tonnerre"
+
+[node name="SfxKoV3Btn" type="Button" parent="Margin/RootVBox/Columns/SfxCard/Scroll/VBox/KoVariants" unique_id=1787787096]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_var_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "V3 Neo Geo"
+
+[node name="PropCard" type="PanelContainer" parent="Margin/RootVBox/Columns" unique_id=1199526487]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/PropCard" unique_id=149855566]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox" unique_id=1502429386]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "📦 DÉCOR INTERACTIF"
+horizontal_alignment = 1
+
+[node name="CrateStage" type="Control" parent="Margin/RootVBox/Columns/PropCard/VBox" unique_id=863848995]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DemoCrate" parent="Margin/RootVBox/Columns/PropCard/VBox/CrateStage" unique_id=60842422 instance=ExtResource("3_crate")]
+unique_name_in_owner = true
+position = Vector2(170, 175)
+scale = Vector2(2.2, 2.2)
+
+[node name="CrateStatusLabel" type="Label" parent="Margin/RootVBox/Columns/PropCard/VBox" unique_id=339857725]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Caisse intacte (3/3 PV)"
+horizontal_alignment = 1
+
+[node name="HitCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox" unique_id=2115137736]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "💥 FRAPPER LA CAISSE"
+
+[node name="ResetCrateBtn" type="Button" parent="Margin/RootVBox/Columns/PropCard/VBox" unique_id=1992189303]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "↺ RÉPARER"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=437424357]
+unique_name_in_owner = true
+volume_db = -6.0
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=2122621947]
+unique_name_in_owner = true
+volume_db = -1.0

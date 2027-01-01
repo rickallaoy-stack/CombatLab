@@ -1,10 +1,56 @@
-[gd_scene format=3 uid="uid://d12nrqf07xj37"]
+[gd_scene format=3 uid="uid://d1ayxce51xi45"]
 
-[ext_resource type="PackedScene" uid="uid://cm1fjgo410vbx" path="res://scenes/players/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/players/player.tscn" id="1_player"]
+[ext_resource type="Texture2D" uid="uid://bxo1bu021efq6" path="res://assets/environments/arena_dojo_sunset.png" id="2_arena_bg"]
+[ext_resource type="Script" uid="uid://c5iogn4px3f8y" path="res://assets/environments/arena_ambience.gd" id="3_ambience"]
+[ext_resource type="Script" uid="uid://fpbkqty82e6g" path="res://assets/environments/arena_stage.gd" id="4_stage"]
+[ext_resource type="Texture2D" uid="uid://cg24hsa8afwxk" path="res://assets/environments/arena_street_night.png" id="5_street_bg"]
+[ext_resource type="AudioStream" uid="uid://n1il8sv8x0lq" path="res://assets/music/before_the_final_strike.mp3" id="6_battle_music"]
+[ext_resource type="Script" uid="uid://db21wo1cdotad" path="res://assets/environments/arena_camera.gd" id="7_camera"]
+[ext_resource type="PackedScene" uid="uid://y57a1qjtno7e" path="res://assets/environments/breakable_prop.tscn" id="8_prop"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 18
-font_color = Color(0.85, 0.88, 0.95, 0.75)
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_lantern_glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.78, 0.35, 0.7, 1, 0.48, 0.16, 0.25, 1, 0.3, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lantern_glow"]
+gradient = SubResource("Gradient_lantern_glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_neon_magenta"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.24, 0.62, 0.65, 0.8, 0.12, 0.5, 0.22, 0.5, 0.08, 0.4, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_neon_magenta"]
+gradient = SubResource("Gradient_neon_magenta")
+width = 160
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_neon_cyan"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.32, 0.9, 1, 0.6, 0.14, 0.58, 0.88, 0.22, 0.08, 0.3, 0.6, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_neon_cyan"]
+gradient = SubResource("Gradient_neon_cyan")
+width = 160
+height = 112
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_motes"]
+offsets = PackedFloat32Array(0, 0.3, 0.75, 1)
+colors = PackedColorArray(1, 0.85, 0.52, 0, 1, 0.85, 0.52, 0.45, 1, 0.7, 0.36, 0.28, 1, 0.55, 0.25, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_bottom"]
 size = Vector2(1280, 40)
@@ -12,97 +58,205 @@ size = Vector2(1280, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_left_right"]
 size = Vector2(40, 380)
 
-[node name="Arena" type="Node2D" unique_id=1453728318]
+[sub_resource type="Gradient" id="Gradient_sakura"]
+offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
+colors = PackedColorArray(1, 0.76, 0.84, 0, 1, 0.76, 0.84, 0.78, 0.96, 0.62, 0.74, 0.72, 0.92, 0.52, 0.66, 0)
 
-[node name="Background" type="Node2D" parent="." unique_id=1493329717]
+[sub_resource type="GDScript" id="GDScript_loop_music"]
+script/source = "extends AudioStreamPlayer
+
+
+func _ready() -> void:
+	finished.connect(_on_finished)
+
+
+func _exit_tree() -> void:
+	stop()
+
+
+func _on_finished() -> void:
+	play()
+"
+
+[node name="Arena" type="Node2D" unique_id=3332315]
+
+[node name="Background" type="Node2D" parent="." unique_id=54415280]
 z_index = -10
+script = ExtResource("4_stage")
+dojo_texture = ExtResource("2_arena_bg")
+street_texture = ExtResource("5_street_bg")
 
-[node name="Sky" type="ColorRect" parent="Background" unique_id=2083942597]
-offset_right = 1280.0
-offset_bottom = 260.0
-color = Color(0.11, 0.12, 0.19, 1)
+[node name="ArenaSprite" type="Sprite2D" parent="Background" unique_id=1393690200]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("2_arena_bg")
+centered = false
 
-[node name="BackWall" type="ColorRect" parent="Background" unique_id=1033274668]
-offset_top = 260.0
-offset_right = 1280.0
-offset_bottom = 380.0
-color = Color(0.2, 0.21, 0.29, 1)
+[node name="LanternGlows" type="Node2D" parent="Background" unique_id=289621043]
+script = ExtResource("3_ambience")
 
-[node name="WallTrim" type="ColorRect" parent="Background" unique_id=247758265]
-offset_top = 374.0
-offset_right = 1280.0
-offset_bottom = 380.0
-color = Color(0.38, 0.34, 0.45, 1)
+[node name="Glow1" type="Sprite2D" parent="Background/LanternGlows" unique_id=1740159931]
+modulate = Color(1, 0.85, 0.55, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(298, 228)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="Floor" type="ColorRect" parent="Background" unique_id=376088297]
-offset_top = 380.0
-offset_right = 1280.0
-offset_bottom = 684.0
-color = Color(0.27, 0.25, 0.31, 1)
+[node name="Glow2" type="Sprite2D" parent="Background/LanternGlows" unique_id=2093524069]
+modulate = Color(1, 0.85, 0.55, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(494, 228)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="DepthLineMid" type="ColorRect" parent="Background" unique_id=1297690016]
-offset_left = 40.0
-offset_top = 530.0
-offset_right = 1240.0
-offset_bottom = 532.0
-color = Color(1, 1, 1, 0.08)
+[node name="Glow3" type="Sprite2D" parent="Background/LanternGlows" unique_id=2063468003]
+modulate = Color(1, 0.85, 0.55, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(786, 228)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="CenterLine" type="ColorRect" parent="Background" unique_id=706630980]
-offset_left = 639.0
-offset_top = 380.0
-offset_right = 641.0
-offset_bottom = 684.0
-color = Color(1, 1, 1, 0.12)
+[node name="Glow4" type="Sprite2D" parent="Background/LanternGlows" unique_id=812489116]
+modulate = Color(1, 0.85, 0.55, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(982, 228)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="ForegroundEdge" type="ColorRect" parent="Background" unique_id=278075559]
-offset_top = 684.0
-offset_right = 1280.0
-offset_bottom = 720.0
-color = Color(0.09, 0.09, 0.13, 1)
+[node name="GlowToroLeft" type="Sprite2D" parent="Background/LanternGlows" unique_id=950090784]
+modulate = Color(1, 0.8, 0.45, 0.36)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(164, 300)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="ArenaHint" type="Label" parent="Background" unique_id=825801729]
-offset_left = 24.0
-offset_top = 16.0
-offset_right = 560.0
-offset_bottom = 44.0
-text = "COMBAT LAB — Arène de test 2.5D (Y: 380..680)"
-label_settings = SubResource("LabelSettings_title")
+[node name="GlowToroRight" type="Sprite2D" parent="Background/LanternGlows" unique_id=758935119]
+modulate = Color(1, 0.8, 0.45, 0.36)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(1116, 300)
+texture = SubResource("GradientTexture2D_lantern_glow")
 
-[node name="Boundaries" type="StaticBody2D" parent="." unique_id=1522139644]
+[node name="StreetGlows" type="Node2D" parent="Background" unique_id=731846439]
+visible = false
+script = ExtResource("3_ambience")
+flicker_speed = 2.0
+flicker_strength = 0.05
+
+[node name="LampLeft" type="Sprite2D" parent="Background/StreetGlows" unique_id=1324957999]
+modulate = Color(1, 0.84, 0.5, 0.5)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(408, 184)
+scale = Vector2(1.4, 1.4)
+texture = SubResource("GradientTexture2D_lantern_glow")
+
+[node name="LampRight" type="Sprite2D" parent="Background/StreetGlows" unique_id=174716456]
+modulate = Color(1, 0.84, 0.5, 0.5)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(868, 184)
+scale = Vector2(1.4, 1.4)
+texture = SubResource("GradientTexture2D_lantern_glow")
+
+[node name="ClubNeon" type="Sprite2D" parent="Background/StreetGlows" unique_id=2019704121]
+modulate = Color(1, 0.55, 0.82, 0.48)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(640, 214)
+scale = Vector2(1.9, 1.2)
+texture = SubResource("GradientTexture2D_neon_magenta")
+
+[node name="ShopWindow" type="Sprite2D" parent="Background/StreetGlows" unique_id=1414527150]
+modulate = Color(0.55, 0.92, 1, 0.42)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(1048, 280)
+scale = Vector2(1.8, 1.4)
+texture = SubResource("GradientTexture2D_neon_cyan")
+
+[node name="DustMotes" type="CPUParticles2D" parent="Background" unique_id=1929525681]
+position = Vector2(640, 340)
+amount = 14
+lifetime = 4.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(420, 75)
+direction = Vector2(0, -1)
+spread = 40.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 5.0
+initial_velocity_max = 14.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color_ramp = SubResource("Gradient_motes")
+
+[node name="Boundaries" type="StaticBody2D" parent="." unique_id=1379023919]
 collision_mask = 0
 
-[node name="TopWall" type="CollisionShape2D" parent="Boundaries" unique_id=1019110787]
-position = Vector2(640, 360)
+[node name="TopWall" type="CollisionShape2D" parent="Boundaries" unique_id=199943505]
+position = Vector2(640, 362)
 shape = SubResource("RectangleShape2D_top_bottom")
 
-[node name="BottomWall" type="CollisionShape2D" parent="Boundaries" unique_id=462739085]
+[node name="BottomWall" type="CollisionShape2D" parent="Boundaries" unique_id=1251437260]
 position = Vector2(640, 704)
 shape = SubResource("RectangleShape2D_top_bottom")
 
-[node name="LeftWall" type="CollisionShape2D" parent="Boundaries" unique_id=1176652154]
-position = Vector2(20, 532)
+[node name="LeftWall" type="CollisionShape2D" parent="Boundaries" unique_id=1820042109]
+position = Vector2(22, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
-[node name="RightWall" type="CollisionShape2D" parent="Boundaries" unique_id=980620437]
-position = Vector2(1260, 532)
+[node name="RightWall" type="CollisionShape2D" parent="Boundaries" unique_id=611257552]
+position = Vector2(1258, 532)
 shape = SubResource("RectangleShape2D_left_right")
 
-[node name="Actors" type="Node2D" parent="." unique_id=408174230]
+[node name="Actors" type="Node2D" parent="." unique_id=1047567571]
 y_sort_enabled = true
 
-[node name="SpawnP1" type="Marker2D" parent="Actors" unique_id=658848027]
-position = Vector2(380, 530)
+[node name="SpawnP1" type="Marker2D" parent="Actors" unique_id=1908679833]
+position = Vector2(420, 540)
 
-[node name="Player1" parent="Actors" unique_id=784564133 instance=ExtResource("1_player")]
-position = Vector2(380, 530)
+[node name="SpawnP2" type="Marker2D" parent="Actors" unique_id=46341049]
+position = Vector2(860, 540)
 
-[node name="Player2" parent="Actors" unique_id=1725720698 instance=ExtResource("1_player")]
-position = Vector2(833, 556)
+[node name="Player1" parent="Actors" unique_id=250903181 instance=ExtResource("1_player")]
+position = Vector2(420, 540)
+
+[node name="Player2" parent="Actors" unique_id=602123112 instance=ExtResource("1_player")]
+position = Vector2(860, 540)
 player_id = 2
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1214023997]
+[node name="CrateLeft" parent="Actors" unique_id=157761809 instance=ExtResource("8_prop")]
+position = Vector2(180, 445)
+
+[node name="CrateRight" parent="Actors" unique_id=474425752 instance=ExtResource("8_prop")]
+position = Vector2(1100, 625)
+
+[node name="ForegroundAmbience" type="Node2D" parent="." unique_id=1802056470]
+z_index = 20
+
+[node name="SakuraPetals" type="CPUParticles2D" parent="ForegroundAmbience" unique_id=1187482910]
+position = Vector2(720, -10)
+amount = 16
+lifetime = 9.0
+preprocess = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(680, 10)
+direction = Vector2(-0.7, 1)
+spread = 20.0
+gravity = Vector2(-5, 9)
+initial_velocity_min = 28.0
+initial_velocity_max = 58.0
+angular_velocity_min = -75.0
+angular_velocity_max = 75.0
+scale_amount_min = 3.5
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_sakura")
+
+[node name="BattleMusic" type="AudioStreamPlayer" parent="." unique_id=2000069552]
+stream = ExtResource("6_battle_music")
+volume_db = -6.0
+autoplay = true
+script = SubResource("GDScript_loop_music")
+
+[node name="StageAmbience" type="AudioStreamPlayer" parent="." unique_id=332410368]
+volume_db = -17.0
+script = SubResource("GDScript_loop_music")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1577687530]
 position = Vector2(640, 360)
 limit_left = 0
 limit_top = 0
 limit_right = 1280
 limit_bottom = 720
+script = ExtResource("7_camera")

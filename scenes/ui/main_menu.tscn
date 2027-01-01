@@ -1,40 +1,340 @@
-[gd_scene format=3 uid="uid://stmm2og500lx"]
+[gd_scene format=3 uid="uid://ddhshjypdar7t"]
 
-[ext_resource type="Script" uid="uid://jd7oco0ur0s7" path="res://scenes/ui/main_menu.gd" id="1_sl1te"]
+[ext_resource type="Script" uid="uid://5vo2mfjehova" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" uid="uid://bxo1bu021efq6" path="res://assets/environments/arena_dojo_sunset.png" id="2_bg"]
+[ext_resource type="AudioStream" uid="uid://dpp13mjmedg34" path="res://assets/sounds/ui_click.wav" id="3_click"]
+[ext_resource type="AudioStream" uid="uid://bbdc38pd2y4fd" path="res://assets/music/menu_music_2.mp3" id="4_music"]
+[ext_resource type="PackedScene" uid="uid://crjwm8tpd1far" path="res://scenes/ui/scene_transition.tscn" id="5_transition"]
 
-[node name="MainMenu" type="Control" unique_id=112361658]
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 64
+font_color = Color(1, 0.88, 0.42, 1)
+outline_size = 10
+outline_color = Color(0.18, 0.05, 0.08, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_subtitle"]
+font_size = 18
+font_color = Color(0.95, 0.84, 0.78, 0.9)
+outline_size = 4
+outline_color = Color(0.1, 0.06, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.15, 0.11, 0.2, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.72, 0.34, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.76, 0.22, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.1, 0.08, 0.16, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.78, 0.38, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_panel_title"]
+font_size = 24
+font_color = Color(1, 0.86, 0.44, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_body"]
+font_color = Color(0.92, 0.92, 0.96, 1)
+
+[node name="MainMenu" type="Control" unique_id=1763495509]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -1240.0
-offset_bottom = -680.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_sl1te")
+script = ExtResource("1_menu")
+game_scene_path = null
+controls_scene_path = null
+default_port = null
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1843547112]
+[node name="Backdrop" type="TextureRect" parent="." unique_id=560528852]
+texture_filter = 1
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 17.038
-anchor_top = 9.874001
-anchor_right = 17.038
-anchor_bottom = 9.874001
-offset_left = -128.52002
-offset_top = -95.96002
-offset_right = -12.52002
-offset_bottom = -2.960022
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="title" type="Label" parent="VBoxContainer" unique_id=1817126856]
-layout_mode = 2
-text = "combat a main"
+[node name="Dimmer" type="ColorRect" parent="." unique_id=830153348]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.1, 0.52)
 
-[node name="Play" type="Button" parent="VBoxContainer" unique_id=429484549]
-layout_mode = 2
-text = "jouer"
+[node name="CenterLayout" type="VBoxContainer" parent="." unique_id=1130248323]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -260.0
+offset_right = 280.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
 
-[node name="Quit" type="Button" parent="VBoxContainer" unique_id=1783187515]
+[node name="Header" type="VBoxContainer" parent="CenterLayout" unique_id=291856069]
 layout_mode = 2
-text = "quitter"
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="CenterLayout/Header" unique_id=1974319183]
+layout_mode = 2
+text = "COMBAT LAB"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterLayout/Header" unique_id=952645830]
+layout_mode = 2
+text = "ARÈNE 2.5D — DUEL MARTIAL 1v1"
+label_settings = SubResource("LabelSettings_subtitle")
+horizontal_alignment = 1
+
+[node name="MainButtons" type="VBoxContainer" parent="CenterLayout" unique_id=2025579006]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 11
+
+[node name="PlayLocalButton" type="Button" parent="CenterLayout/MainButtons" unique_id=599669249]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "COMBAT LOCAL (1v1)"
+
+[node name="StageButton" type="Button" parent="CenterLayout/MainButtons" unique_id=1964365712]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "ARÈNE : DOJO CRÉPUSCULE  ▸"
+
+[node name="LanButton" type="Button" parent="CenterLayout/MainButtons" unique_id=1745418703]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MULTIJOUEUR LAN"
+
+[node name="ControlsButton" type="Button" parent="CenterLayout/MainButtons" unique_id=1885447687]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "COMMANDES (CLAVIER & MANETTE)"
+
+[node name="QuitButton" type="Button" parent="CenterLayout/MainButtons" unique_id=1995432740]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "QUITTER"
+
+[node name="LanPanel" type="PanelContainer" parent="CenterLayout" unique_id=145700825]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="LanVBox" type="VBoxContainer" parent="CenterLayout/LanPanel" unique_id=1385034750]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LanTitle" type="Label" parent="CenterLayout/LanPanel/LanVBox" unique_id=1813465473]
+layout_mode = 2
+text = "MULTIJOUEUR LAN (ENet)"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="IpRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox" unique_id=1540868]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox/IpRow" unique_id=1757083203]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Adresse IP"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="IpInput" type="LineEdit" parent="CenterLayout/LanPanel/LanVBox/IpRow" unique_id=499204983]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "192.168.1.10"
+
+[node name="PortRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox" unique_id=659884553]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox/PortRow" unique_id=514913438]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Port"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="PortInput" type="LineEdit" parent="CenterLayout/LanPanel/LanVBox/PortRow" unique_id=1512980893]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "7777"
+
+[node name="ActionRow" type="HBoxContainer" parent="CenterLayout/LanPanel/LanVBox" unique_id=1267048487]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HostButton" type="Button" parent="CenterLayout/LanPanel/LanVBox/ActionRow" unique_id=1001847831]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "HÉBERGER"
+
+[node name="JoinButton" type="Button" parent="CenterLayout/LanPanel/LanVBox/ActionRow" unique_id=925196394]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "REJOINDRE"
+
+[node name="StatusLabel" type="Label" parent="CenterLayout/LanPanel/LanVBox" unique_id=258733639]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_body")
+horizontal_alignment = 1
+
+[node name="LanBackButton" type="Button" parent="CenterLayout/LanPanel/LanVBox" unique_id=1079250797]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETOUR"
+
+[node name="ControlsPanel" type="PanelContainer" parent="CenterLayout" unique_id=48026216]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ControlsVBox" type="VBoxContainer" parent="CenterLayout/ControlsPanel" unique_id=175920165]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsTitle" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox" unique_id=1737979128]
+layout_mode = 2
+text = "COMMANDES AZERTY"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="Grid" type="HBoxContainer" parent="CenterLayout/ControlsPanel/ControlsVBox" unique_id=892074391]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="P1Info" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox/Grid" unique_id=353360937]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOUEUR 1
+Déplacement : Z / Q / S / D
+Course : Shift
+Saut / Saut Boosté : E (×2 en l'air)
+Attaque (Combo x3) : F
+Défense : G  |  Charge MP : C
+Coup Spécial : H (ou Charge + F)"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="P2Info" type="Label" parent="CenterLayout/ControlsPanel/ControlsVBox/Grid" unique_id=1193932899]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOUEUR 2
+Déplacement : Flèches
+Course : I
+Saut / Saut Boosté : O (×2 en l'air)
+Attaque (Combo x3) : K
+Défense : L  |  Charge MP : P
+Coup Spécial : M (ou Charge + K)"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="ControlsBackButton" type="Button" parent="CenterLayout/ControlsPanel/ControlsVBox" unique_id=2065569752]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETOUR"
+
+[node name="ClickSfx" type="AudioStreamPlayer" parent="." unique_id=434690682]
+unique_name_in_owner = true
+stream = ExtResource("3_click")
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=151767610]
+unique_name_in_owner = true
+stream = ExtResource("4_music")
+volume_db = -10.0
+autoplay = true
+
+[node name="SceneTransition" parent="." unique_id=856024579 instance=ExtResource("5_transition")]
+unique_name_in_owner = true

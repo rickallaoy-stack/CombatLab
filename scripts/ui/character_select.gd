@@ -1,128 +1,253 @@
+class_name CharacterSelect
 extends Control
 
-const FRAMES := preload("res://assets/characters/fighter/fighter_frames.tres")
-const FIGHT := "res://scenes/main/main.tscn"
-# Change ici les noms et les couleurs
-const FIGHTERS := [
-	{"name": "KAITO", "color": Color.WHITE},
-	{"name": "REN", "color": Color(1.0, 0.5, 0.5)},
-	{"name": "SORA", "color": Color(0.5, 0.7, 1.0)},
-]
-const CARDS := 9
-const FIRST := 3  # position de la première carte jouable
-const CARD := Vector2(100, 140)
+signal match_confirmed(p1_id: String, p2_id: String, stage_id: String)
 
-var index := [0, 1]
-var locked := [false, false]
-var time_left := 30.0
-var cards: Array[Panel] = []
-var portraits: Array[AnimatedSprite2D] = []
-var names: Array[Label] = []
-var cursors: Array[Label] = []
-var timer_label: Label
+@export_file("*.tscn") var game_scene_path: String = "res://scenes/main/main.tscn"
+@export_file("*.tscn") var main_menu_scene_path: String = "res://scenes/ui/main_menu.tscn"
+
+@onready var backdrop: TextureRect = $Backdrop
+@onready var p1_sprite: AnimatedSprite2D = %P1PreviewSprite
+@onready var p2_sprite: AnimatedSprite2D = %P2PreviewSprite
+@onready var p1_name_label: Label = %P1NameLabel
+@onready var p2_name_label: Label = %P2NameLabel
+@onready var p1_style_label: Label = %P1StyleLabel
+@onready var p2_style_label: Label = %P2StyleLabel
+@onready var p1_ready_badge: Label = %P1ReadyBadge
+@onready var p2_ready_badge: Label = %P2ReadyBadge
+@onready var p1_power_bar: ProgressBar = %P1PowerBar
+@onready var p1_speed_bar: ProgressBar = %P1SpeedBar
+@onready var p1_def_bar: ProgressBar = %P1DefBar
+@onready var p2_power_bar: ProgressBar = %P2PowerBar
+@onready var p2_speed_bar: ProgressBar = %P2SpeedBar
+@onready var p2_def_bar: ProgressBar = %P2DefBar
+@onready var stage_button: Button = %StageButton
+@onready var click_sfx: AudioStreamPlayer = %ClickSfx
+@onready var confirm_sfx: AudioStreamPlayer = %ConfirmSfx
+@onready var menu_music: AudioStreamPlayer = %MenuMusic
+@onready var transition: SceneTransition = %SceneTransition
+
+var _p1_idx: int = 0
+var _p2_idx: int = 1
+var _p1_locked: bool = false
+var _p2_locked: bool = false
+var _stage_idx: int = 0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var screen := get_viewport_rect().size
-	var background := ColorRect.new()
-	background.color = Color(0.05, 0.18, 0.35)
-	background.size = screen
-	add_child(background)
+	ControlsConfig.ensure_loaded()
+	CharacterRoster.ensure_loaded()
+	_p1_idx = CharacterRoster.get_index_by_id(CharacterRoster.p1_character_id)
+	_p2_idx = CharacterRoster.get_index_by_id(CharacterRoster.p2_character_id)
+	_stage_idx = StageConfig.get_stage_index(StageConfig.selected_stage_id)
 
-	for p in 2:
-		var x := screen.x * (0.22 if p == 0 else 0.78)
-		var sprite := AnimatedSprite2D.new()
-		sprite.sprite_frames = FRAMES
-		sprite.position = Vector2(x, screen.y * 0.36)
-		sprite.scale = Vector2.ONE * (screen.y / 170.0)
-		sprite.flip_h = p == 1
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(sprite)
-		sprite.play(&"idle")
-		portraits.append(sprite)
-		_text("JOUEUR %d" % (p + 1), Vector2(x - 180, 10), 26)
-		names.append(_text("", Vector2(x - 180, screen.y * 0.57), 48))
+	(%P1PrevButton as Button).pressed.connect(_change_p1.bind(-1))
+	(%P1NextButton as Button).pressed.connect(_change_p1.bind(1))
+	(%P1LockButton as Button).pressed.connect(_toggle_p1_lock)
 
-	for i in CARDS:
-		var d := i - (CARDS - 1) / 2.0
-		var card := Panel.new()
-		card.size = CARD
-		card.pivot_offset = CARD / 2.0
-		card.position = Vector2(screen.x / 2.0 + d * 108.0, screen.y * 0.79 - d * d * 4.0) - CARD / 2.0
-		card.rotation = -d * 0.07
-		add_child(card)
-		cards.append(card)
+	(%P2PrevButton as Button).pressed.connect(_change_p2.bind(-1))
+	(%P2NextButton as Button).pressed.connect(_change_p2.bind(1))
+	(%P2LockButton as Button).pressed.connect(_toggle_p2_lock)
 
-		var f := i - FIRST
-		if f >= 0 and f < FIGHTERS.size():
-			var picture := TextureRect.new()
-			picture.texture = FRAMES.get_frame_texture(&"idle", 0)
-			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			picture.size = CARD
-			picture.modulate = FIGHTERS[f].color
-			card.add_child(picture)
+	stage_button.pressed.connect(_on_stage_pressed)
+	(%StartFightButton as Button).pressed.connect(_on_start_fight_pressed)
+	(%BackButton as Button).pressed.connect(_on_back_pressed)
+	menu_music.finished.connect(_on_music_finished)
+
+	_refresh_p1()
+	_refresh_p2()
+	_refresh_stage()
+
+	# Pas de focus : sinon les deux manettes se partagent les memes boutons
+	for button in find_children("*", "Button", true, false):
+		(button as Button).focus_mode = Control.FOCUS_NONE
+
+
+func _exit_tree() -> void:
+	if menu_music != null:
+		menu_music.stop()
+
+
+func _on_music_finished() -> void:
+	menu_music.play()
+
+
+var _starting: bool = false
+
+
+# Gauche / droite : choisir. Attaque : valider.
+# just_pressed = un seul changement par poussee du stick
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("move_left_p1"):
+		_change_p1(-1)
+	if Input.is_action_just_pressed("move_right_p1"):
+		_change_p1(1)
+	if Input.is_action_just_pressed("attack_p1"):
+		_toggle_p1_lock()
+	if Input.is_action_just_pressed("move_left_p2"):
+		_change_p2(-1)
+	if Input.is_action_just_pressed("move_right_p2"):
+		_change_p2(1)
+	if Input.is_action_just_pressed("attack_p2"):
+		_toggle_p2_lock()
+
+
+# Manette : A valider, B annuler ou retour, Y arene, Start combattre
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ENTER:
+			_try_start()
+		elif event.keycode == KEY_ESCAPE:
+			_on_back_pressed()
+		return
+	if not (event is InputEventJoypadButton and event.pressed):
+		return
+
+	var first: bool = event.device == 0
+	var locked: bool = _p1_locked if first else _p2_locked
+	match event.button_index:
+		JOY_BUTTON_A:
+			if _p1_locked and _p2_locked:
+				_try_start()
+			elif not locked:
+				if first:
+					_toggle_p1_lock()
+				else:
+					_toggle_p2_lock()
+		JOY_BUTTON_B:
+			if not locked:
+				_on_back_pressed()
+			elif first:
+				_toggle_p1_lock()
+			else:
+				_toggle_p2_lock()
+		JOY_BUTTON_Y:
+			_on_stage_pressed()
+		JOY_BUTTON_START:
+			_try_start()
+
+
+func _try_start() -> void:
+	if _p1_locked and _p2_locked and not _starting:
+		_starting = true
+		_on_start_fight_pressed()
+
+
+func _play_click() -> void:
+	if click_sfx.stream != null:
+		click_sfx.play()
+
+
+func _play_confirm() -> void:
+	if confirm_sfx.stream != null:
+		confirm_sfx.play()
+
+
+func _change_p1(delta_idx: int) -> void:
+	if _p1_locked:
+		return
+	_play_click()
+	_p1_idx = posmod(_p1_idx + delta_idx, CharacterRoster.characters.size())
+	_refresh_p1()
+
+
+func _change_p2(delta_idx: int) -> void:
+	if _p2_locked:
+		return
+	_play_click()
+	_p2_idx = posmod(_p2_idx + delta_idx, CharacterRoster.characters.size())
+	_refresh_p2()
+
+
+func _toggle_p1_lock() -> void:
+	_p1_locked = not _p1_locked
+	_play_confirm()
+	p1_ready_badge.visible = _p1_locked
+	(%P1LockButton as Button).text = "ANNULER (F)" if _p1_locked else "PRÊT (F)"
+	if _p1_locked and p1_sprite.sprite_frames != null and p1_sprite.sprite_frames.has_animation("special"):
+		p1_sprite.play("special")
+		await get_tree().create_timer(0.45).timeout
+		if is_instance_valid(p1_sprite):
+			p1_sprite.play("idle")
+
+
+func _toggle_p2_lock() -> void:
+	_p2_locked = not _p2_locked
+	_play_confirm()
+	p2_ready_badge.visible = _p2_locked
+	(%P2LockButton as Button).text = "ANNULER (K)" if _p2_locked else "PRÊT (K)"
+	if _p2_locked and p2_sprite.sprite_frames != null and p2_sprite.sprite_frames.has_animation("special"):
+		p2_sprite.play("special")
+		await get_tree().create_timer(0.45).timeout
+		if is_instance_valid(p2_sprite):
+			p2_sprite.play("idle")
+
+
+func _refresh_p1() -> void:
+	var data: Dictionary = CharacterRoster.characters[_p1_idx]
+	var char_id: String = String(data["id"])
+	CharacterRoster.p1_character_id = char_id
+	p1_name_label.text = String(data["name"])
+	p1_style_label.text = String(data["style"])
+	p1_power_bar.value = float(data["power"])
+	p1_speed_bar.value = float(data["speed"])
+	p1_def_bar.value = float(data["defense"])
+	var frames: SpriteFrames = CharacterRoster.load_frames_for(char_id)
+	if frames != null:
+		p1_sprite.sprite_frames = frames
+		p1_sprite.play("idle")
+	p1_sprite.material = CharacterRoster.create_material_for(char_id)
+	p1_ready_badge.visible = _p1_locked
+
+
+func _refresh_p2() -> void:
+	var data: Dictionary = CharacterRoster.characters[_p2_idx]
+	var char_id: String = String(data["id"])
+	CharacterRoster.p2_character_id = char_id
+	p2_name_label.text = String(data["name"])
+	p2_style_label.text = String(data["style"])
+	p2_power_bar.value = float(data["power"])
+	p2_speed_bar.value = float(data["speed"])
+	p2_def_bar.value = float(data["defense"])
+	var frames: SpriteFrames = CharacterRoster.load_frames_for(char_id)
+	if frames != null:
+		p2_sprite.sprite_frames = frames
+		p2_sprite.play("idle")
+	p2_sprite.material = CharacterRoster.create_material_for(char_id)
+	p2_ready_badge.visible = _p2_locked
+
+
+func _refresh_stage() -> void:
+	var stage: Dictionary = StageConfig.stages[_stage_idx]
+	StageConfig.selected_stage_id = String(stage["id"])
+	stage_button.text = "ARÈNE : %s  ▸" % String(stage["label"]).to_upper()
+	var tex_path: String = String(stage["texture"])
+	if ResourceLoader.exists(tex_path):
+		var loaded: Resource = load(tex_path)
+		if loaded is Texture2D:
+			backdrop.texture = loaded as Texture2D
+
+
+func _on_stage_pressed() -> void:
+	_play_click()
+	_stage_idx = (_stage_idx + 1) % StageConfig.stages.size()
+	_refresh_stage()
+
+
+func _on_start_fight_pressed() -> void:
+	_play_confirm()
+	match_confirmed.emit(CharacterRoster.p1_character_id, CharacterRoster.p2_character_id, StageConfig.selected_stage_id)
+	if ResourceLoader.exists(game_scene_path):
+		if transition != null:
+			transition.fade_to_scene(game_scene_path)
 		else:
-			card.modulate = Color(0.45, 0.55, 0.8)
-			var mark := _text("?", Vector2.ZERO, 56, card)
-			mark.size = CARD
-
-	for p in 2:
-		cursors.append(_text("%dP" % (p + 1), Vector2.ZERO, 32))
-		cursors[p].size.x = 100
-		cursors[p].modulate = Color(1, 0.35, 0.35) if p == 0 else Color(0.35, 0.8, 1)
-
-	timer_label = _text("", Vector2(screen.x - 340, screen.y - 70), 40)
-	_refresh()
+			get_tree().change_scene_to_file(game_scene_path)
 
 
-func _text(content: String, pos: Vector2, font_size: int, parent: Node = self) -> Label:
-	var label := Label.new()
-	label.text = content
-	label.position = pos
-	label.size = Vector2(360, 60)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	parent.add_child(label)
-	return label
-
-
-func _process(delta: float) -> void:
-	time_left -= delta
-	timer_label.text = "TEMPS %d" % ceili(maxf(time_left, 0.0))
-
-	for p in 2:
-		if locked[p]:
-			continue
-		var s := "_p%d" % (p + 1)
-		var step := 0
-		if Input.is_action_just_pressed("move_left" + s):
-			step = -1
-		if Input.is_action_just_pressed("move_right" + s):
-			step = 1
-		if step != 0:
-			index[p] = posmod(index[p] + step, FIGHTERS.size())
-			_refresh()
-		if Input.is_action_just_pressed("attack" + s) or time_left <= 0.0:
-			locked[p] = true
-			Selection.colors[p] = FIGHTERS[index[p]].color
-			_refresh()
-
-	if locked[0] and locked[1]:
-		set_process(false)
-		await get_tree().create_timer(0.8).timeout
-		get_tree().change_scene_to_file(FIGHT)
-
-
-func _refresh() -> void:
-	for p in 2:
-		var fighter: Dictionary = FIGHTERS[index[p]]
-		portraits[p].modulate = fighter.color
-		names[p].text = fighter.name + ("  OK !" if locked[p] else "")
-		var card: Panel = cards[FIRST + index[p]]
-		var offset_y := -55.0 if p == 0 else CARD.y - 5.0
-		cursors[p].position = card.position + Vector2(0, offset_y)
+func _on_back_pressed() -> void:
+	_play_click()
+	if ResourceLoader.exists(main_menu_scene_path):
+		if transition != null:
+			transition.fade_to_scene(main_menu_scene_path)
+		else:
+			get_tree().change_scene_to_file(main_menu_scene_path)
