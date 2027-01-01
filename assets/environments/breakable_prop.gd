@@ -99,6 +99,12 @@ func _break_prop() -> void:
 	splinters.amount = 18
 	splinters.emitting = true
 
+	var skull_script: GDScript = preload("res://scripts/combat/skull_item.gd")
+	var skull: Node2D = skull_script.new() as Node2D
+	skull.position = position
+	if get_parent() != null:
+		get_parent().add_child.call_deferred(skull)
+
 
 func reset_prop() -> void:
 	_is_broken = false

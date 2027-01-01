@@ -4,7 +4,7 @@ const HIT_SPARK_SCENE: PackedScene = preload("res://assets/effects/hit_spark.tsc
 
 @export var speed: float = 520.0
 @export var damage: int = 12
-@export var depth_tolerance: float = 35.0
+@export var depth_tolerance: float = 25.0
 @export var ki_tint: Color = Color.WHITE
 @export var knockback: Vector2 = Vector2(340.0, 120.0)
 @export var guard_knockback_ratio: float = 0.5
@@ -23,7 +23,8 @@ var origin_y: float = 0.0
 
 func _ready() -> void:
 	add_to_group("projectiles")
-	origin_y = global_position.y
+	if is_zero_approx(origin_y):
+		origin_y = global_position.y
 	sprite.play(&"projectile")
 	sprite.flip_h = direction < 0
 	sprite.modulate = ki_tint

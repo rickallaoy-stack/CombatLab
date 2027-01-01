@@ -58,6 +58,10 @@ func _ready() -> void:
 	_refresh_p2()
 	_refresh_stage()
 
+	# Pas de focus : sinon les deux manettes se partagent les mêmes boutons
+	for node: Node in find_children("*", "Button", true, false):
+		(node as Button).focus_mode = Control.FOCUS_NONE
+
 
 func _exit_tree() -> void:
 	if menu_music != null:
@@ -68,19 +72,70 @@ func _on_music_finished() -> void:
 	menu_music.play()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("move_left_p1"):
+var _starting: bool = false
+
+
+# Gauche / droite : choisir. Attaque : valider.
+# just_pressed = un seul changement par poussée du stick
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("move_left_p1"):
 		_change_p1(-1)
-	elif event.is_action_pressed("move_right_p1"):
+	if Input.is_action_just_pressed("move_right_p1"):
 		_change_p1(1)
-	elif event.is_action_pressed("attack_p1"):
+	if Input.is_action_just_pressed("attack_p1"):
 		_toggle_p1_lock()
-	elif event.is_action_pressed("move_left_p2"):
+	if Input.is_action_just_pressed("move_left_p2"):
 		_change_p2(-1)
-	elif event.is_action_pressed("move_right_p2"):
+	if Input.is_action_just_pressed("move_right_p2"):
 		_change_p2(1)
-	elif event.is_action_pressed("attack_p2"):
+	if Input.is_action_just_pressed("attack_p2"):
 		_toggle_p2_lock()
+
+
+# Manette : A valider, B annuler ou retour, Y arène, Start combattre
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key_ev: InputEventKey = event as InputEventKey
+		if key_ev.pressed and not key_ev.echo:
+			if key_ev.keycode == KEY_ENTER or key_ev.keycode == KEY_KP_ENTER:
+				_try_start()
+			elif key_ev.keycode == KEY_ESCAPE:
+				_on_back_pressed()
+		return
+	if not (event is InputEventJoypadButton):
+		return
+	var joy_ev: InputEventJoypadButton = event as InputEventJoypadButton
+	if not joy_ev.pressed:
+		return
+
+	var first: bool = joy_ev.device == 0
+	var locked: bool = _p1_locked if first else _p2_locked
+	match joy_ev.button_index:
+		JOY_BUTTON_A:
+			if _p1_locked and _p2_locked:
+				_try_start()
+			elif not locked:
+				if first:
+					_toggle_p1_lock()
+				else:
+					_toggle_p2_lock()
+		JOY_BUTTON_B:
+			if not locked:
+				_on_back_pressed()
+			elif first:
+				_toggle_p1_lock()
+			else:
+				_toggle_p2_lock()
+		JOY_BUTTON_Y:
+			_on_stage_pressed()
+		JOY_BUTTON_START:
+			_try_start()
+
+
+func _try_start() -> void:
+	if _p1_locked and _p2_locked and not _starting:
+		_starting = true
+		_on_start_fight_pressed()
 
 
 func _play_click() -> void:

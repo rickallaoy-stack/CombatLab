@@ -122,6 +122,8 @@ var _stun_timer: float = 0.0
 var _stun_shake_time: float = 0.0
 
 var _grab_timer: float = 0.0
+var carried_item: Node2D
+var fire_pillar: Node2D
 var _grab_target: PlayerController
 var _grabber: PlayerController
 
@@ -358,6 +360,9 @@ func _move(delta: float) -> void:
 	if is_charging:
 		direction = Vector2.ZERO
 
+	if is_instance_valid(fire_pillar):
+		direction = Vector2.ZERO
+
 	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
 
 	var joy_dev: int = ControlsConfig.get_player_device(player_id)
@@ -393,7 +398,7 @@ func _move(delta: float) -> void:
 
 # Saut simulé + Saut boosté (système Personne A)
 func _jump(delta: float) -> void:
-	if not is_attacking and Input.is_action_just_pressed(get_input_action("jump")):
+	if not is_attacking and not is_instance_valid(fire_pillar) and Input.is_action_just_pressed(get_input_action("jump")):
 		if z_pos == 0.0:
 			z_velocity = jump_velocity
 			_play_sfx(SFX_JUMP)
@@ -470,6 +475,15 @@ func _attack(delta: float) -> void:
 		return
 
 	if not Input.is_action_just_pressed(get_input_action("attack")):
+		return
+
+	if carried_item != null and is_instance_valid(carried_item) and not is_attacking:
+		_sync_facing_from_input()
+		state = State.ATTACK
+		combo_step = 0
+		combo_queued = false
+		_play_anim(&"attack1")
+		carried_item.call("throw_from", self)
 		return
 
 	if state == State.ATTACK:
@@ -844,6 +858,30 @@ func _on_animation_finished() -> void:
 func _shoot(sp_atk: AttackData = null) -> void:
 	if get_parent() == null:
 		return
+
+	if character_data != null and character_data.id == "jay":
+		var orb_script: GDScript = preload("res://scripts/combat/repulsion_orb.gd")
+		var orb: Node2D = orb_script.new() as Node2D
+		fire_pillar = orb
+		orb.position = position + Vector2(0.0, 1.0)
+		orb.set("caster", self)
+		if sp_atk != null:
+			orb.set("damage", sp_atk.damage)
+		get_parent().add_child(orb)
+		return
+
+	if character_data != null and character_data.id == "issa":
+		var pillar_script: GDScript = preload("res://scripts/combat/fire_pillar.gd")
+		var pillar: Node2D = pillar_script.new() as Node2D
+		fire_pillar = pillar
+		pillar.position = position + Vector2(float(facing) * 65.0, 1.0)
+		pillar.set("caster", self)
+		pillar.set("direction", facing)
+		if sp_atk != null:
+			pillar.set("damage", sp_atk.damage)
+		get_parent().add_child(pillar)
+		return
+
 	var ball: Node = PROJECTILE.instantiate()
 	if ball is Node2D:
 		var n2d: Node2D = ball as Node2D
@@ -881,6 +919,10 @@ func _set_charge_aura(active: bool) -> void:
 		if _charge_aura != null:
 			if character_data != null and _charge_aura.has_method("set_aura_color"):
 				_charge_aura.call("set_aura_color", character_data.aura_color)
+			for node: Node in _charge_aura.find_children("*", "CPUParticles2D", true, false):
+				var particles: CPUParticles2D = node as CPUParticles2D
+				particles.local_coords = true
+				particles.restart()
 			_charge_aura.visible = true
 	else:
 		if _charge_aura != null:

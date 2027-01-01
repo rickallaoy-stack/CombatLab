@@ -49,6 +49,37 @@ func _ready() -> void:
 
 	menu_music.finished.connect(_on_menu_music_finished)
 
+	_setup_gamepad()
+	(%PlayLocalButton as Button).grab_focus()
+
+	lan_host_requested.connect(Network.host)
+	lan_join_requested.connect(Network.join)
+	Network.status_changed.connect(_on_network_status_changed)
+	Network.leave()
+
+
+# Ajoute A (valider) et B (retour) aux actions de menu de Godot
+func _setup_gamepad() -> void:
+	var mappings: Array[Array] = [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]
+	for pair: Array in mappings:
+		var action_name: StringName = pair[0] as StringName
+		var btn_idx: JoyButton = pair[1] as JoyButton
+		var ev: InputEventJoypadButton = InputEventJoypadButton.new()
+		ev.device = -1 # toutes les manettes
+		ev.button_index = btn_idx
+		if not InputMap.action_has_event(action_name, ev):
+			InputMap.action_add_event(action_name, ev)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not main_buttons.visible:
+		_on_back_pressed()
+
+
+func _on_network_status_changed(text: String) -> void:
+	if is_instance_valid(status_label):
+		status_label.text = text
+
 
 func _on_menu_music_finished() -> void:
 	menu_music.play()
@@ -57,6 +88,8 @@ func _on_menu_music_finished() -> void:
 func _exit_tree() -> void:
 	if menu_music != null:
 		menu_music.stop()
+	if Network != null and Network.status_changed.is_connected(_on_network_status_changed):
+		Network.status_changed.disconnect(_on_network_status_changed)
 
 
 func _play_click() -> void:
@@ -98,6 +131,7 @@ func _on_lan_pressed() -> void:
 	controls_panel.visible = false
 	lan_panel.visible = true
 	status_label.text = "Prêt pour connexion LAN (ENet)"
+	(%HostButton as Button).grab_focus()
 
 
 func _on_controls_pressed() -> void:
@@ -111,6 +145,7 @@ func _on_controls_pressed() -> void:
 	main_buttons.visible = false
 	lan_panel.visible = false
 	controls_panel.visible = true
+	(%ControlsBackButton as Button).grab_focus()
 
 
 func _on_back_pressed() -> void:
@@ -118,6 +153,7 @@ func _on_back_pressed() -> void:
 	lan_panel.visible = false
 	controls_panel.visible = false
 	main_buttons.visible = true
+	(%PlayLocalButton as Button).grab_focus()
 
 
 func _on_host_pressed() -> void:

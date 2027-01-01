@@ -12,8 +12,12 @@ config_version=5
 
 config/name="Combat Lab"
 run/main_scene="res://scenes/ui/main_menu.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Network="*res://scripts/network/network_manager.gd"
 
 [display]
 
