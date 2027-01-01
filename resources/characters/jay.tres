@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dodpmjjmha7m"]
+
+[ext_resource type="Script" uid="uid://co14r8fpnmfft" path="res://resources/characters/character_data.gd" id="1_char"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/jay/jay_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" uid="uid://dn1vmg3nwsc63" path="res://assets/characters/jay/frames/idle/idle_0.png" id="3_portrait"]
+[ext_resource type="Resource" uid="uid://dj4xnw47ijlwl" path="res://resources/attacks/jay_attack1.tres" id="4_atk1"]
+[ext_resource type="Resource" uid="uid://sk0brlifog3y" path="res://resources/attacks/jay_attack2.tres" id="5_atk2"]
+[ext_resource type="Resource" uid="uid://d1rxwpt332jne" path="res://resources/attacks/jay_attack3.tres" id="6_atk3"]
+[ext_resource type="Resource" uid="uid://di3ybpb2rnj14" path="res://resources/attacks/jay_special_ki.tres" id="7_sp1"]
+[ext_resource type="Script" uid="uid://dec7eipdj440f" path="res://resources/attacks/attack_data.gd" id="8_atk_script"]
+
+[resource]
+script = ExtResource("1_char")
+id = "jay"
+display_name = "JAY"
+fighting_style = "Street Brawler"
+sprite_frames = ExtResource("2_frames")
+portrait_texture = ExtResource("3_portrait")
+portrait_region = Rect2(20, 8, 70, 60)
+accent_color = Color(0.6666667, 0.11764706, 0.17254902, 1)
+aura_color = Color(0.8627451, 0.20392157, 0.21960784, 1)
+ki_color = Color(0.98039216, 0.40784314, 0.3529412, 1)
+ui_power = 90
+ui_speed = 76
+ui_defense = 82
+max_hp = 110
+walk_speed = 250.0
+run_multiplier = 1.68
+depth_speed = 175.0
+jump_velocity = 515.0
+leap_speed = 880.0
+leap_height = 395.0
+knockback_friction = 960.0
+guard_max = 105.0
+grab_range = 70.0
+grab_damage = 15
+grab_hold_duration = 0.36
+grab_throw_recovery = 0.26
+grab_throw_force = Vector2(500, 310)
+grab_knockdown_duration = 0.9
+combo_attacks = Array[ExtResource("8_atk_script")]([ExtResource("4_atk1"), ExtResource("5_atk2"), ExtResource("6_atk3")])
+special_attacks = Array[ExtResource("8_atk_script")]([ExtResource("7_sp1")])

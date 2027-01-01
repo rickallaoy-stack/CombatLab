@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://resources/characters/character_data.gd" id="1_char"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/issa/issa_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/characters/issa/frames/idle/idle_0.png" id="3_portrait"]
+[ext_resource type="Resource" path="res://resources/attacks/issa_attack1.tres" id="4_atk1"]
+[ext_resource type="Resource" path="res://resources/attacks/issa_attack2.tres" id="5_atk2"]
+[ext_resource type="Resource" path="res://resources/attacks/issa_attack3.tres" id="6_atk3"]
+[ext_resource type="Resource" path="res://resources/attacks/issa_special_ki.tres" id="7_sp1"]
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="8_atk_script"]
+
+[resource]
+script = ExtResource("1_char")
+id = "issa"
+display_name = "ISSA"
+fighting_style = "Contre-Attaque & Punition"
+sprite_frames = ExtResource("2_frames")
+portrait_texture = ExtResource("3_portrait")
+portrait_region = Rect2(20, 10, 68, 58)
+use_palette_shader = false
+hue_shift = 0.0
+accent_color = Color(0.86, 0.16, 0.18, 1)
+aura_color = Color(0.92, 0.18, 0.2, 1)
+ki_color = Color(1, 0.36, 0.22, 1)
+ui_power = 82
+ui_speed = 86
+ui_defense = 84
+max_hp = 100
+max_mp = 100
+walk_speed = 270.0
+run_multiplier = 1.72
+depth_speed = 185.0
+jump_velocity = 530.0
+leap_speed = 920.0
+leap_height = 405.0
+leap_cost = 10
+knockback_friction = 950.0
+default_knockdown_duration = 0.75
+getup_invuln_duration = 0.65
+guard_max = 115.0
+guard_regen_delay = 1.35
+guard_regen_rate = 32.0
+guard_break_stun_duration = 1.0
+guard_blockstun_duration = 0.2
+grab_range = 70.0
+grab_depth_tolerance = 28.0
+grab_damage = 14
+grab_hold_duration = 0.34
+grab_whiff_recovery = 0.5
+grab_throw_recovery = 0.24
+grab_throw_force = Vector2(490, 300)
+grab_knockdown_duration = 0.85
+combo_attacks = Array[ExtResource("8_atk_script")]([ExtResource("4_atk1"), ExtResource("5_atk2"), ExtResource("6_atk3")])
+special_attacks = Array[ExtResource("8_atk_script")]([ExtResource("7_sp1")])

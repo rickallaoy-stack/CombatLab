@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://d1rxwpt332jne"]
+
+[ext_resource type="Script" uid="uid://dec7eipdj440f" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://nfw6kjdi6x71" path="res://assets/sounds/hit_heavy.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "attack3"
+display_name = "Kick Enflammé"
+input_hint = "F → F → F / X → X → X"
+animation_name = &"attack3"
+damage = 9
+startup = 0.09
+active = 0.15
+recovery = 0.21
+knockback = Vector2(470, 290)
+guard_knockback_ratio = 0.52
+guard_damage = 40.0
+causes_knockdown = true
+knockdown_duration = 0.85
+projectile_speed = 540.0
+hitstop_duration = 0.068
+sfx = ExtResource("2_sfx")

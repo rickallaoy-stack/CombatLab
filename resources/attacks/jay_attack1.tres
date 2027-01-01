@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://dj4xnw47ijlwl"]
+
+[ext_resource type="Script" uid="uid://dec7eipdj440f" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://bhnebjdbw7jih" path="res://assets/sounds/punch_light.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Street Jab"
+damage = 5
+startup = 0.06
+recovery = 0.14
+knockback = Vector2(150, 0)
+guard_damage = 22.0
+projectile_speed = 540.0
+hitstop_duration = 0.042
+sfx = ExtResource("2_sfx")

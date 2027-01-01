@@ -123,6 +123,7 @@ var _stun_shake_time: float = 0.0
 
 var _grab_timer: float = 0.0
 var carried_item: Node2D
+var fire_pillar: Node2D
 var _grab_target: PlayerController
 var _grabber: PlayerController
 
@@ -348,6 +349,9 @@ func _move(delta: float) -> void:
 	if is_charging:
 		direction = Vector2.ZERO
 
+	if is_instance_valid(fire_pillar):
+		direction = Vector2.ZERO
+
 	var target: Vector2 = direction * Vector2(walk_speed, depth_speed)
 
 	var joy_dev: int = ControlsConfig.get_player_device(player_id)
@@ -383,7 +387,7 @@ func _move(delta: float) -> void:
 
 # Saut simulé + Saut boosté (système Personne A)
 func _jump(delta: float) -> void:
-	if not is_attacking and Input.is_action_just_pressed(get_input_action("jump")):
+	if not is_attacking and not is_instance_valid(fire_pillar) and Input.is_action_just_pressed(get_input_action("jump")):
 		if z_pos == 0.0:
 			z_velocity = jump_velocity
 			_play_sfx(SFX_JUMP)
@@ -829,6 +833,26 @@ func _on_animation_finished() -> void:
 func _shoot(sp_atk: AttackData = null) -> void:
 	if get_parent() == null:
 		return
+
+	if character_data != null and character_data.id == "jay":
+		fire_pillar = preload("res://scripts/combat/repulsion_orb.gd").new()
+		fire_pillar.position = position + Vector2(0.0, 1.0)
+		fire_pillar.caster = self
+		if sp_atk != null:
+			fire_pillar.damage = sp_atk.damage
+		get_parent().add_child(fire_pillar)
+		return
+
+	if character_data != null and character_data.id == "issa":
+		fire_pillar = preload("res://scripts/combat/fire_pillar.gd").new()
+		fire_pillar.position = position + Vector2(facing * 65.0, 1.0)
+		fire_pillar.caster = self
+		fire_pillar.direction = facing
+		if sp_atk != null:
+			fire_pillar.damage = sp_atk.damage
+		get_parent().add_child(fire_pillar)
+		return
+
 	var ball: Node = PROJECTILE.instantiate()
 	if ball is Node2D:
 		var n2d: Node2D = ball as Node2D

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://di3ybpb2rnj14"]
+
+[ext_resource type="Script" uid="uid://dec7eipdj440f" path="res://resources/attacks/attack_data.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://ciwgny3a7b3vr" path="res://assets/sounds/special_cast.wav" id="2_sfx"]
+
+[resource]
+script = ExtResource("1_script")
+id = "special"
+display_name = "Vague Incandescente"
+input_hint = "C + F / H / △ + □"
+animation_name = &"special"
+damage = 12
+startup = 0.12
+active = 0.18
+recovery = 0.24
+mana_cost = 25
+knockback = Vector2(380, 140)
+guard_knockback_ratio = 0.5
+guard_damage = 34.0
+is_special = true
+is_projectile = true
+projectile_speed = 540.0
+hitstop_duration = 0.06
+sfx = ExtResource("2_sfx")
