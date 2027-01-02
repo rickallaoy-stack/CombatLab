@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=82 format=3]
+[gd_resource type="SpriteFrames" load_steps=90 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_00.png" id="a00"]
 [ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/attack/attack_01.png" id="a01"]
@@ -81,6 +81,14 @@
 [ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_atk_1.png" id="sk1"]
 [ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_atk_2.png" id="sk2"]
 [ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_atk_3.png" id="sk3"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_0.png" id="sf0"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_1.png" id="sf1"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_2.png" id="sf2"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_3.png" id="sf3"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_4.png" id="sf4"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_5.png" id="sf5"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_6.png" id="sf6"]
+[ext_resource type="Texture2D" path="res://assets/characters/fighter2/frames/stand/stand_finisher_7.png" id="sf7"]
 
 [resource]
 animations = [{
@@ -663,4 +671,33 @@ animations = [{
 "loop": false,
 "name": &"stand_light_attack",
 "speed": 13.0
+}, {
+"frames": [{
+"duration": 0.75,
+"texture": ExtResource("sf0")
+}, {
+"duration": 0.75,
+"texture": ExtResource("sf1")
+}, {
+"duration": 0.85,
+"texture": ExtResource("sf2")
+}, {
+"duration": 0.95,
+"texture": ExtResource("sf3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sf4")
+}, {
+"duration": 1.15,
+"texture": ExtResource("sf5")
+}, {
+"duration": 1.15,
+"texture": ExtResource("sf6")
+}, {
+"duration": 1.2,
+"texture": ExtResource("sf7")
+}],
+"loop": false,
+"name": &"stand_finisher",
+"speed": 10.5
 }]

@@ -153,7 +153,6 @@ func _refresh_moves_view() -> void:
 	var k_jump: String = ControlsConfig.get_binding_token("jump", m)
 	var k_atk: String = ControlsConfig.get_binding_token("attack", m)
 	var k_chg: String = ControlsConfig.get_binding_token("charge", m)
-	var k_sp: String = ControlsConfig.get_binding_token("special", m)
 	var k_awk: String = ControlsConfig.get_binding_token("awaken", m)
 
 	var dir_txt: String = "Stick Gauche ou Croix" if m == "joy" else "%s / %s / %s / %s" % [k_up, k_left, k_down, k_right]
@@ -163,6 +162,7 @@ func _refresh_moves_view() -> void:
 	_add_section_header("COUPS & ACTIONS DE BASE")
 	_add_move_row("Déplacement 2.5D", dir_txt, "Déplacement sur les 4 axes de l'arène")
 	_add_move_row("Course", "%s + Direction" % k_run, "Sprint rapide (désactive la garde auto)")
+	_add_move_row("Dash avant", "%s ×2 (double pression)" % k_run, "Impulsion rapide vers l'avant (annulable par une attaque)")
 	_add_move_row("Saut / Saut Boosté", "%s  (×2 en l'air : 10 MP)" % k_jump, "Saut vertical puis ruée aérienne")
 	_add_move_row("Garde Semi-Auto", "Face à l'attaque (sans courir)", "Bloque auto ; brise-garde si jauge vide")
 	_add_move_row("Combo de base (×3)", "%s → %s → %s" % [k_atk, k_atk, k_atk], "Enchaînement 3 coups (3e coup = au sol)")
@@ -189,17 +189,19 @@ func _refresh_moves_view() -> void:
 
 	match _selected_char_id:
 		"ryuji":
-			_add_move_row("Hadou Ki (25 MP)", "%s + %s  (ou %s)" % [k_chg, k_atk, k_sp], "Projectile d'énergie bleu à distance (12 dmg)")
+			_add_move_row("Hadou Ki (25 MP)", "%s + %s" % [k_chg, k_atk], "Projectile d'énergie bleu à distance (12 dmg)")
 		"hikari":
-			_add_move_row("Dash-Kick Solaire (25 MP)", "%s + %s  (ou %s)" % [k_chg, k_atk, k_sp], "Ruée coup de pied volant doré • 14 dmg + au sol (actif aussi en Éveil)")
-			_add_move_row("Éveil — HALO DE LUMIÈRE", "%s (maintenir 0,6 s)" % k_awk, "Onde répulsive + Stand doré derrière Hikari pendant 8 s")
-			_add_move_row("Coup Final — Épée de Lumière", "%s (pendant l'Éveil)" % k_awk, "Consomme le temps restant du Stand pour un coup puissant (Étape 4)")
+			_add_move_row("Dash-Kick Solaire (25 MP)", "%s + %s" % [k_chg, k_atk], "Ruée coup de pied volant doré • 14 dmg + au sol (actif aussi en Éveil)")
+			_add_move_row("Éveil — HALO DE LUMIÈRE", "%s (maintenir 0,6 s)" % k_awk, "Jauge pleine (ou 50 % sous 35 % PV, 1×/round) • Stand + écho pendant 8 s")
+			_add_move_row("Épées Orbitales (Éveil, 20 MP)", "%s + %s + %s" % [k_chg, k_up, k_atk], "Invoque 4 épées en orbite autour d'Hikari (bouclier 7 dmg + stock téléguidé)")
+			_add_move_row("Épée Téléguidée (Éveil, 12/18 MP)", "%s + %s + %s" % [k_chg, lr_txt, k_atk], "Lance une épée lente qui traque l'adversaire • 15 dmg + forte pression garde")
+			_add_move_row("Coup Final — Épée Céleste (Éveil)", "%s + %s" % [k_awk, k_atk], "Consomme le temps restant du Stand • Épée de Lumière géante (26/18 dmg)")
 		"issa":
-			_add_move_row("Posture Contre Physique (25 MP)", "%s + %s + %s  (ou %s)" % [k_chg, k_down, k_atk, k_sp], "Si frappé au CàC : frappe au sol + Colonne de Feu accroupie (13 dmg + au sol)")
+			_add_move_row("Posture Contre Physique (25 MP)", "%s + %s (Neutre)" % [k_chg, k_atk], "Si frappé au CàC : frappe au sol + Colonne de Feu accroupie (13 dmg + au sol)")
 			_add_move_row("Posture Contre-Blast ×2 (25 MP)", "%s + %s + %s" % [k_chg, lr_txt, k_atk], "Si touché par un blast : le renvoie avec dégâts ×2 et vitesse ×2")
-			_add_move_row("Posture Contre-Grab (prévu)", "%s + %s + %s" % [k_chg, k_up, k_atk], "Contre-projection dédiée (prochainement)")
+			_add_move_row("Spécial Bas / Haut", "%s + %s/%s + %s" % [k_chg, k_down, k_up, k_atk], "Emplacements libres (prioritaires sur le Grab)")
 		"jay":
-			_add_move_row("Orbe de Répulsion (25 MP)", "%s + %s  (ou %s)" % [k_chg, k_atk, k_sp], "Sphère magenta autour de Jay • 14 dmg + fort recul + au sol")
+			_add_move_row("Orbe de Répulsion (25 MP)", "%s + %s" % [k_chg, k_atk], "Sphère magenta autour de Jay • 14 dmg + fort recul + au sol")
 
 
 func _add_section_header(title: String) -> void:

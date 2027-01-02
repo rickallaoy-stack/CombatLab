@@ -13,7 +13,6 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "run", "label": "Course"},
 	{"id": "attack", "label": "Attaque"},
 	{"id": "charge", "label": "Charge MP"},
-	{"id": "special", "label": "Technique Spé"},
 	{"id": "awaken", "label": "Éveil / Stand"},
 ]
 

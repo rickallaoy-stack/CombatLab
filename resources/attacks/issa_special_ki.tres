@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = "special"
 display_name = "Onde Cramoisie"
-input_hint = "C + F / H / △ + □"
+input_hint = "Charge + Attaque (Neutre) / Charge + Avant + Attaque"
 animation_name = &"special"
 damage = 13
 startup = 0.11

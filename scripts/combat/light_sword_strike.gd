@@ -21,7 +21,7 @@ func _ready() -> void:
 		sprite.sprite_frames = frames_res as SpriteFrames
 	# Ligne de sol de la planche (360x186) à y=176 -> décalage -83px pose la base au sol
 	sprite.position.y = -83.0
-	sprite.modulate = Color(1.12, 1.08, 1.0, 1.0)
+	sprite.modulate = Color(1.55, 1.38, 0.92, 1.0)
 	add_child(sprite)
 	sprite.animation_finished.connect(queue_free)
 	sprite.play(&"light_sword")

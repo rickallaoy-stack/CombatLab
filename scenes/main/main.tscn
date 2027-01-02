@@ -1,9 +1,22 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/main/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="3_victory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4_pause"]
+
+[sub_resource type="Environment" id="Environment_bloom"]
+background_mode = 3
+glow_enabled = true
+glow_levels/2 = 0.6
+glow_levels/3 = 1.0
+glow_levels/4 = 0.65
+glow_levels/5 = 0.35
+glow_intensity = 0.72
+glow_strength = 0.95
+glow_bloom = 0.22
+glow_blend_mode = 1
+glow_hdr_threshold = 1.12
 
 [sub_resource type="GDScript" id="GDScript_main_flow"]
 script/source = "extends Node2D
@@ -69,6 +82,9 @@ func _on_player_ko(ko_player_id: int) -> void:
 
 [node name="Main" type="Node2D"]
 script = SubResource("GDScript_main_flow")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bloom")
 
 [node name="Arena" parent="." instance=ExtResource("1_arena")]
 

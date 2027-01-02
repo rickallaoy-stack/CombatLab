@@ -37,6 +37,10 @@ enum CounterKind { NONE, PHYSICAL_FIRE, BLAST_REFLECT, GRAB_COUNTER }
 @export_group("Mouvement")
 @export var walk_speed: float = 260.0
 @export var run_multiplier: float = 1.7
+@export var dash_speed: float = 760.0
+@export var dash_duration: float = 0.16
+@export var dash_cooldown: float = 0.45
+@export var dash_double_tap_window: float = 0.28
 @export var depth_speed: float = 180.0
 @export var acceleration: float = 2200.0
 @export var friction: float = 2600.0
@@ -66,6 +70,7 @@ enum CounterKind { NONE, PHYSICAL_FIRE, BLAST_REFLECT, GRAB_COUNTER }
 @export var grab_throw_recovery: float = 0.25
 @export var grab_throw_force: Vector2 = Vector2(460.0, 290.0)
 @export var grab_knockdown_duration: float = 0.85
+@export var combo_input_tolerance: float = 0.10
 
 @export_group("Contre-Attaque (Issa)")
 @export var counter_stance_duration: float = 0.85
@@ -111,7 +116,9 @@ var is_charging: bool:
 var z_velocity: float = 0.0
 var charge_time: float = 0.0
 var is_running: bool = false
-var special_window: float = 0.0
+var _charge_recent_timer: float = 0.0
+var _awaken_recent_timer: float = 0.0
+var _pending_grab_timer: float = 0.0
 var state: State = State.NORMAL
 var is_leaping: bool = false
 var controls_locked: bool = false
@@ -124,6 +131,10 @@ var _sfx_player: AudioStreamPlayer
 var _charge_aura: Node2D
 var _was_running: bool = false
 var _dust_cooldown: float = 0.0
+var _run_tap_timer: float = 0.0
+var _dash_timer: float = 0.0
+var _dash_cooldown_timer: float = 0.0
+var _dash_dir: int = 1
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _knockdown_timer: float = 0.0
 var _invuln_timer: float = 0.0
@@ -285,6 +296,12 @@ func set_controls_locked(locked: bool) -> void:
 		_dash_kick_delay = 0.0
 		_dash_kick_timer = 0.0
 		_dash_kick_hit_targets.clear()
+		_charge_recent_timer = 0.0
+		_awaken_recent_timer = 0.0
+		_pending_grab_timer = 0.0
+		_run_tap_timer = 0.0
+		_dash_timer = 0.0
+		_dash_cooldown_timer = 0.0
 		if state in [State.CHARGE, State.GUARD, State.COUNTER_STANCE]:
 			state = State.NORMAL
 			animated_sprite.modulate = Color.WHITE
@@ -556,6 +573,42 @@ func _move(delta: float) -> void:
 			Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y)
 		)
 	var run_action: StringName = get_input_action("run")
+	if _run_tap_timer > 0.0:
+		_run_tap_timer = maxf(0.0, _run_tap_timer - delta)
+	if _dash_cooldown_timer > 0.0:
+		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
+
+	# Double pression sur Course (double R2 manette / double Shift J1 / double I J2) -> Dash avant rapide
+	if InputMap.has_action(run_action) and Input.is_action_just_pressed(run_action):
+		var can_dash: bool = state == State.NORMAL and not is_attacking and not is_charging and not _holding_fire_pose and not is_instance_valid(fire_pillar)
+		if can_dash and _run_tap_timer > 0.0 and _dash_cooldown_timer <= 0.0:
+			_run_tap_timer = 0.0
+			_sync_facing_from_input()
+			_dash_dir = facing
+			_dash_timer = dash_duration
+			_dash_cooldown_timer = dash_cooldown
+			is_running = true
+			_play_sfx(SFX_JUMP_BOOST)
+			_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-18.0 * float(_dash_dir), -z_pos))
+			_spawn_dash_afterimage()
+		else:
+			_run_tap_timer = dash_double_tap_window
+
+	if _dash_timer > 0.0:
+		if state != State.NORMAL or is_attacking or is_charging:
+			_dash_timer = 0.0
+		else:
+			_dash_timer = maxf(0.0, _dash_timer - delta)
+			is_running = true
+			velocity = Vector2(float(_dash_dir) * dash_speed, direction.y * depth_speed * 0.45)
+			move_and_slide()
+			if _dust_cooldown <= 0.0:
+				_spawn_ground_vfx(DUST_PUFF_SCENE, Vector2(-18.0 * float(_dash_dir), -z_pos))
+				_spawn_dash_afterimage()
+				_dust_cooldown = 0.075
+			_was_running = true
+			return
+
 	var run_pressed: bool = InputMap.has_action(run_action) and Input.is_action_pressed(run_action)
 	is_running = direction != Vector2.ZERO and (stick.length() > 0.8 or run_pressed)
 	if is_running:
@@ -629,41 +682,58 @@ func _charge(delta: float) -> void:
 		mana_changed.emit(mp, max_mp)
 
 
-# Attaque combo 3 coups + Grab (Bas + Attaque hors combo) + Spécial Kamehameha (H/R1 ou Charge + Attaque)
+# Attaque combo 3 coups + Grab (Bas + Attaque) + Techniques Spé par combinaison (Charge + [Direction] + Attaque)
+# Les combinaisons à 3 touches sont prioritaires sur Bas + Attaque avec une tolérance de combo_input_tolerance (~0,1 s).
 func _attack(delta: float) -> void:
-	if is_charging:
-		special_window = 2.0
-	else:
-		special_window = maxf(special_window - delta, 0.0)
-
 	var sp_atk: AttackData = character_data.get_primary_special() if character_data != null else null
 	var sp_cost: int = sp_atk.mana_cost if sp_atk != null else 25
 	var sp_anim: StringName = sp_atk.animation_name if sp_atk != null else &"special"
 	var sp_sfx: AudioStream = sp_atk.sfx if (sp_atk != null and sp_atk.sfx != null) else SFX_SPECIAL
 
-	var special_action: StringName = get_input_action("special")
-	var pressed_special: bool = InputMap.has_action(special_action) and Input.is_action_just_pressed(special_action)
-	if pressed_special and not is_attacking and mp >= sp_cost:
-		_sync_facing_from_input()
-		_set_charge_aura(false)
-		combo_queued = false
-		combo_step = 0
-		mp -= sp_cost
-		mana_changed.emit(mp, max_mp)
-		if character_data != null and character_data.id == "issa":
-			_enter_issa_counter_stance(sp_atk)
+	var charge_action: StringName = get_input_action("charge")
+	var awaken_action: StringName = get_input_action("awaken")
+	var charge_held: bool = InputMap.has_action(charge_action) and Input.is_action_pressed(charge_action)
+	var awaken_held: bool = InputMap.has_action(awaken_action) and Input.is_action_pressed(awaken_action)
+
+	if charge_held:
+		_charge_recent_timer = combo_input_tolerance
+	else:
+		_charge_recent_timer = maxf(0.0, _charge_recent_timer - delta)
+
+	if awaken_held:
+		_awaken_recent_timer = combo_input_tolerance
+	else:
+		_awaken_recent_timer = maxf(0.0, _awaken_recent_timer - delta)
+
+	# Résolution du Grab différé (0,1 s) : si Charge ou Éveil arrive dans la fenêtre, la combinaison à 3 touches gagne !
+	if _pending_grab_timer > 0.0:
+		if not (state in [State.NORMAL, State.CHARGE]) or z_pos > 0.0:
+			_pending_grab_timer = 0.0
+		elif charge_held:
+			_pending_grab_timer = 0.0
+			var late_dir: Vector2 = Input.get_vector(
+				get_input_action("move_left"), get_input_action("move_right"),
+				get_input_action("move_up"), get_input_action("move_down")
+			)
+			if late_dir.y <= 0.35 and absf(late_dir.x) <= 0.35:
+				late_dir.y = 1.0
+			_execute_special_combo(sp_atk, sp_cost, sp_anim, sp_sfx, late_dir)
+			return
+		elif stand_active and awaken_held and awakening != null and awakening.try_finisher():
+			_pending_grab_timer = 0.0
+			return
 		else:
-			state = State.ATTACK
-			_play_anim(sp_anim)
-			attack_started.emit(String(sp_anim))
-			_play_sfx(sp_sfx)
-			_shoot(sp_atk)
-		return
+			_pending_grab_timer = maxf(0.0, _pending_grab_timer - delta)
+			if _pending_grab_timer <= 0.0:
+				_sync_facing_from_input()
+				_try_grab()
+				return
 
 	if not Input.is_action_just_pressed(get_input_action("attack")):
 		return
 
 	if carried_item != null and is_instance_valid(carried_item) and not is_attacking:
+		_pending_grab_timer = 0.0
 		_sync_facing_from_input()
 		state = State.ATTACK
 		combo_step = 0
@@ -679,39 +749,111 @@ func _attack(delta: float) -> void:
 	if is_attacking:
 		return
 
-	# Grab : Bas maintenu + Attaque, UNIQUEMENT hors combo (state == NORMAL) et au sol
-	var holding_down: bool = Input.is_action_pressed(get_input_action("move_down"))
-	if holding_down and state == State.NORMAL and z_pos <= 0.0:
-		_sync_facing_from_input()
-		_try_grab()
+	# Priorité 1 : Coup final pendant l'Éveil (awaken + Attaque, tolérance 0,1 s)
+	if stand_active and (awaken_held or _awaken_recent_timer > 0.0):
+		_pending_grab_timer = 0.0
+		if awakening != null and awakening.try_finisher():
+			return
+
+	# Priorité 2 : Techniques Spé par combinaison (Charge + [Direction] + Attaque, prioritaire sur Grab)
+	if charge_held or _charge_recent_timer > 0.0:
+		_pending_grab_timer = 0.0
+		var dir_input: Vector2 = Input.get_vector(
+			get_input_action("move_left"), get_input_action("move_right"),
+			get_input_action("move_up"), get_input_action("move_down")
+		)
+		_execute_special_combo(sp_atk, sp_cost, sp_anim, sp_sfx, dir_input)
 		return
 
+	# Priorité 3 : Grab (Bas + Attaque au sol) avec fenêtre 0,1 s pour laisser passer une combinaison 3 touches
+	var holding_down: bool = Input.is_action_pressed(get_input_action("move_down"))
+	if holding_down and state == State.NORMAL and z_pos <= 0.0:
+		if combo_input_tolerance > 0.0:
+			_pending_grab_timer = combo_input_tolerance
+		else:
+			_sync_facing_from_input()
+			_try_grab()
+		return
+
+	# Priorité 4 : Combo de base (Coup 1)
 	_sync_facing_from_input()
 	_set_charge_aura(false)
 	state = State.ATTACK
 	combo_queued = false
-	if special_window > 0.0 and mp >= sp_cost:
-		special_window = 0.0
+	combo_step = 1
+	var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
+	var anim1: StringName = atk1.animation_name if atk1 != null else &"attack1"
+	var dmg1: int = atk1.damage if atk1 != null else 8
+	var sfx1: AudioStream = atk1.sfx if (atk1 != null and atk1.sfx != null) else SFX_PUNCH_LIGHT
+	_play_anim(anim1)
+	attack_started.emit(String(anim1))
+	_play_sfx(sfx1)
+	_punch(atk1, dmg1)
+
+
+func _execute_special_combo(sp_atk: AttackData, sp_cost: int, sp_anim: StringName, sp_sfx: AudioStream, dir_input: Vector2) -> void:
+	var is_horizontal: bool = absf(dir_input.x) > 0.35 and absf(dir_input.x) >= absf(dir_input.y)
+	var is_down: bool = (not is_horizontal) and dir_input.y > 0.35
+	var is_up: bool = (not is_horizontal) and dir_input.y < -0.35
+
+	# Issa : Posture Feu = Spécial Neutre uniquement ; Contre-Blast = Avant ; Bas & Haut libres
+	if character_data != null and character_data.id == "issa":
+		if is_down or is_up:
+			return
+		if mp < sp_cost:
+			return
+		_sync_facing_from_input()
+		_set_charge_aura(false)
+		combo_queued = false
 		combo_step = 0
 		mp -= sp_cost
 		mana_changed.emit(mp, max_mp)
-		if character_data != null and character_data.id == "issa":
-			_enter_issa_counter_stance(sp_atk)
-		else:
-			_play_anim(sp_anim)
-			attack_started.emit(String(sp_anim))
-			_play_sfx(sp_sfx)
-			_shoot(sp_atk)
-	else:
-		combo_step = 1
-		var atk1: AttackData = character_data.get_combo_attack(1) if character_data != null else null
-		var anim1: StringName = atk1.animation_name if atk1 != null else &"attack1"
-		var dmg1: int = atk1.damage if atk1 != null else 8
-		var sfx1: AudioStream = atk1.sfx if (atk1 != null and atk1.sfx != null) else SFX_PUNCH_LIGHT
-		_play_anim(anim1)
-		attack_started.emit(String(anim1))
-		_play_sfx(sfx1)
-		_punch(atk1, dmg1)
+		var kind: CounterKind = CounterKind.BLAST_REFLECT if is_horizontal else CounterKind.PHYSICAL_FIRE
+		_enter_issa_counter_stance(sp_atk, kind)
+		return
+
+	# Hikari : en mode Éveil (Aura Lumineuse), Haut = Épées Orbitales, Avant = Épée Téléguidée, Neutre = Dash-Kick Solaire
+	if character_data != null and character_data.id == "hikari":
+		if is_up:
+			if stand_active and awakening != null:
+				awakening.summon_orbit_swords()
+			return
+		if is_horizontal and stand_active and awakening != null:
+			awakening.launch_homing_sword()
+			return
+		if is_down:
+			return
+		if mp < sp_cost:
+			return
+		_sync_facing_from_input()
+		_set_charge_aura(false)
+		state = State.ATTACK
+		combo_queued = false
+		combo_step = 0
+		mp -= sp_cost
+		mana_changed.emit(mp, max_mp)
+		_play_anim(sp_anim)
+		attack_started.emit(String(sp_anim))
+		_play_sfx(sp_sfx)
+		_shoot(sp_atk)
+		return
+
+	# Autres personnages : Spécial Bas et Spécial Haut restent libres (ne déclenchent pas Grab)
+	if is_down or is_up:
+		return
+	if mp < sp_cost:
+		return
+	_sync_facing_from_input()
+	_set_charge_aura(false)
+	state = State.ATTACK
+	combo_queued = false
+	combo_step = 0
+	mp -= sp_cost
+	mana_changed.emit(mp, max_mp)
+	_play_anim(sp_anim)
+	attack_started.emit(String(sp_anim))
+	_play_sfx(sp_sfx)
+	_shoot(sp_atk)
 
 
 func _try_grab() -> void:
@@ -875,8 +1017,16 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 			_trigger_issa_blast_reflect(hit_dir, proj_node)
 			return
 
+	var attacker_node: Node = hit_info.get("attacker", null) as Node
+	var attacker_player: PlayerController = attacker_node as PlayerController if (attacker_node is PlayerController) else null
+	var is_stand_echo: bool = bool(hit_info.get("is_stand_echo", false))
+
 	var blocked: bool = (not unblockable) and _can_auto_guard(hit_dir)
 	if blocked:
+		if attacker_player != null and attacker_player != self and attacker_player.awakening != null:
+			attacker_player.awakening.on_hit_dealt(amount, true, is_stand_echo)
+		if awakening != null:
+			awakening.on_hit_taken(amount, true, hit_dir)
 		_guard_regen_delay_timer = guard_regen_delay
 		guard_gauge = maxf(0.0, guard_gauge - guard_dmg)
 		guard_changed.emit(guard_gauge, guard_max)
@@ -914,6 +1064,8 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 		return
 
 	# Coup non bloqué
+	if attacker_player != null and attacker_player != self and attacker_player.awakening != null:
+		attacker_player.awakening.on_hit_dealt(amount, false, is_stand_echo)
 	_holding_fire_pose = false
 	_counter_kind = CounterKind.NONE
 	_counter_timer = 0.0
@@ -921,12 +1073,21 @@ func take_damage(amount: int, hit_info: Dictionary = {}) -> void:
 	_dash_kick_delay = 0.0
 	_dash_kick_timer = 0.0
 	_dash_kick_hit_targets.clear()
+	_dash_timer = 0.0
+	_run_tap_timer = 0.0
 	visual_root.position.x = 0.0
 	hp = maxi(hp - amount, 0)
 	health_changed.emit(hp, max_hp)
 	player_damaged.emit(amount)
 
+	var stand_broke: bool = false
+	if hp > 0 and awakening != null:
+		stand_broke = awakening.on_hit_taken(amount, false, hit_dir)
+
 	_set_charge_aura(false)
+	if stand_broke:
+		_spawn_ground_vfx(HIT_SPARK_SCENE, Vector2(0.0, -48.0))
+		return
 	_hit_flash_timer = 0.075
 	_hit_flash_color = Color(2.3, 2.3, 2.3, 1.0)
 	_knockback_velocity = Vector2(float(hit_dir) * kb.x, 0.0)
@@ -1000,6 +1161,9 @@ func _punch(atk_data: AttackData, fallback_damage: int) -> void:
 		elif target.has_method("take_hit"):
 			target.call("take_hit", 1)
 
+	if awakening != null and awakening.is_active:
+		awakening.queue_attack_echo(atk_data, damage_amount, facing)
+
 
 func _update_animation() -> void:
 	if is_charging:
@@ -1072,18 +1236,7 @@ func _on_animation_finished() -> void:
 		state = State.NORMAL
 
 
-func _enter_issa_counter_stance(sp_atk: AttackData) -> void:
-	var dir_input: Vector2 = Input.get_vector(
-		get_input_action("move_left"), get_input_action("move_right"),
-		get_input_action("move_up"), get_input_action("move_down")
-	)
-	var chosen_kind: CounterKind = CounterKind.PHYSICAL_FIRE
-	if absf(dir_input.x) > 0.35 and absf(dir_input.x) >= absf(dir_input.y):
-		chosen_kind = CounterKind.BLAST_REFLECT
-	elif dir_input.y < -0.35:
-		# Prêt pour la Posture Grab (en attendant les sprites Grab, bascule en contre physique si non assigné)
-		chosen_kind = CounterKind.PHYSICAL_FIRE
-
+func _enter_issa_counter_stance(sp_atk: AttackData, chosen_kind: CounterKind = CounterKind.PHYSICAL_FIRE) -> void:
 	state = State.COUNTER_STANCE
 	_counter_kind = chosen_kind
 	_counter_timer = counter_stance_duration
@@ -1242,6 +1395,31 @@ func _spawn_ground_vfx(scene: PackedScene, offset_pos: Vector2) -> void:
 	if inst is Node2D:
 		(inst as Node2D).global_position = global_position + offset_pos
 		get_parent().add_child(inst)
+
+
+func _spawn_dash_afterimage() -> void:
+	if get_parent() == null or animated_sprite == null or animated_sprite.sprite_frames == null:
+		return
+	var anim: StringName = animated_sprite.animation
+	if not animated_sprite.sprite_frames.has_animation(anim):
+		return
+	var tex: Texture2D = animated_sprite.sprite_frames.get_frame_texture(anim, animated_sprite.frame)
+	if tex == null:
+		return
+	var ghost: Sprite2D = Sprite2D.new()
+	ghost.texture = tex
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ghost.flip_h = animated_sprite.flip_h
+	ghost.offset = animated_sprite.offset
+	ghost.scale = animated_sprite.scale
+	ghost.global_position = animated_sprite.global_position
+	ghost.z_index = z_index - 1
+	var tint: Color = character_data.aura_color if character_data != null else Color(0.65, 0.88, 1.0, 1.0)
+	ghost.modulate = Color(tint.r * 1.15, tint.g * 1.15, tint.b * 1.15, 0.55)
+	get_parent().add_child(ghost)
+	var tw: Tween = ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.16)
+	tw.tween_callback(ghost.queue_free)
 
 
 func _spawn_floating_text(text_value: String, tint: Color, pop_scale: float = 1.0) -> void:

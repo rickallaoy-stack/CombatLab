@@ -165,6 +165,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_spawn_vfx(dust_vfx_scene, Vector2.ZERO, "res://assets/sounds/jump.wav")
 			return
 		if event.is_action_pressed("attack_p1") and _action_lock_timer <= 0.05:
+			if Input.is_action_pressed("charge_p1") and _z_pos <= 0.0:
+				_set_charge_aura_visible(false)
+				_play_animation_by_name("special")
+				_action_lock_timer = 0.42
+				_fire_ki_projectile()
+				return
 			_set_charge_aura_visible(false)
 			if _z_pos > 0.0:
 				_play_animation_by_name("jump_attack")
@@ -178,12 +184,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				var sfx: String = "res://assets/sounds/hit_heavy.wav" if _combo_step == 3 else "res://assets/sounds/punch_light.wav"
 				_spawn_vfx(hit_vfx_scene, Vector2(65.0 * float(_facing), -86.0), sfx)
 				_action_lock_timer = 0.26 if _combo_step < 3 else 0.36
-			return
-		if event.is_action_pressed("special_p1") and _z_pos <= 0.0 and _action_lock_timer <= 0.0:
-			_set_charge_aura_visible(false)
-			_play_animation_by_name("special")
-			_action_lock_timer = 0.42
-			_fire_ki_projectile()
 			return
 
 	if event is InputEventKey:

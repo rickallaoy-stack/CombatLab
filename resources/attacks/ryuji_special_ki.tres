@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = "special"
 display_name = "Hadou Ki"
-input_hint = "C + F / H / △ + X"
+input_hint = "Charge + Attaque"
 animation_name = &"special"
 damage = 12
 startup = 0.12

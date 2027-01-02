@@ -38,6 +38,11 @@ var _p1_base_name: String = "P1"
 var _p2_base_name: String = "P2"
 var _dim_overlay: ColorRect
 var _dim_tween: Tween
+var _p1_awaken_bar: ProgressBar
+var _p2_awaken_bar: ProgressBar
+var _p1_player: Node
+var _p2_player: Node
+var _pulse_time: float = 0.0
 
 
 func _ready() -> void:
@@ -48,8 +53,55 @@ func _ready() -> void:
 	p2_combo_label.visible = false
 	banner_label.visible = false
 	_setup_awakening_dimmer()
+	_setup_awakening_bars()
 	_apply_roster_metadata()
 	_auto_bind_arena_players.call_deferred()
+
+
+func _setup_awakening_bars() -> void:
+	var p1_bars: VBoxContainer = p1_guard_bar.get_parent() as VBoxContainer
+	var p2_bars: VBoxContainer = p2_guard_bar.get_parent() as VBoxContainer
+	if p1_bars != null:
+		_p1_awaken_bar = _create_awakening_bar("P1AwakenBar", false)
+		p1_bars.add_child(_p1_awaken_bar)
+	if p2_bars != null:
+		_p2_awaken_bar = _create_awakening_bar("P2AwakenBar", true)
+		p2_bars.add_child(_p2_awaken_bar)
+
+
+func _create_awakening_bar(bar_name: String, right_to_left: bool) -> ProgressBar:
+	var bar: ProgressBar = ProgressBar.new()
+	bar.name = bar_name
+	bar.custom_minimum_size = Vector2(0, 9)
+	bar.show_percentage = false
+	bar.max_value = 100.0
+	bar.value = 0.0
+	bar.visible = false
+	if right_to_left:
+		bar.fill_mode = ProgressBar.FILL_END_TO_BEGIN
+
+	var bg: StyleBoxFlat = StyleBoxFlat.new()
+	bg.bg_color = Color(0.10, 0.08, 0.05, 0.90)
+	bg.border_width_left = 1
+	bg.border_width_top = 1
+	bg.border_width_right = 1
+	bg.border_width_bottom = 1
+	bg.border_color = Color(0.95, 0.78, 0.28, 0.85)
+	bg.corner_radius_top_left = 2
+	bg.corner_radius_top_right = 2
+	bg.corner_radius_bottom_right = 2
+	bg.corner_radius_bottom_left = 2
+
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color(1.0, 0.84, 0.22, 1.0)
+	fill.corner_radius_top_left = 1
+	fill.corner_radius_top_right = 1
+	fill.corner_radius_bottom_right = 1
+	fill.corner_radius_bottom_left = 1
+
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fill)
+	return bar
 
 
 func _setup_awakening_dimmer() -> void:
@@ -101,11 +153,34 @@ func _process(delta: float) -> void:
 			_p2_combo_count = 0
 			p2_combo_label.visible = false
 
+	_pulse_time += delta
+	_update_awakening_bar_glow(_p1_awaken_bar, _p1_player)
+	_update_awakening_bar_glow(_p2_awaken_bar, _p2_player)
+
+
+func _update_awakening_bar_glow(bar: ProgressBar, player: Node) -> void:
+	if bar == null or not bar.visible or player == null or not is_instance_valid(player):
+		return
+	var awk: Variant = player.get("awakening")
+	if awk == null or not (awk is AwakeningComponent):
+		return
+	var comp: AwakeningComponent = awk as AwakeningComponent
+	if comp.is_active:
+		var glow: float = 1.0 + 0.25 * absf(sin(_pulse_time * 12.0))
+		bar.modulate = Color(glow, glow * 0.96, 0.72, 1.0)
+	elif comp.is_ready_to_activate():
+		var pulse: float = 0.85 + 0.32 * absf(sin(_pulse_time * 7.5))
+		bar.modulate = Color(pulse * 1.15, pulse * 1.05, 0.65, 1.0)
+	else:
+		bar.modulate = Color(0.92, 0.84, 0.62, 0.92)
+
 
 func bind_players(player_1: Node, player_2: Node) -> void:
 	if player_1 != null:
+		_p1_player = player_1
 		_connect_player_signals(player_1, 1)
 	if player_2 != null:
+		_p2_player = player_2
 		_connect_player_signals(player_2, 2)
 
 
@@ -136,6 +211,16 @@ func _connect_player_signals(player: Node, slot: int) -> void:
 		var cb_stand: Callable = _on_p1_stand_changed if slot == 1 else _on_p2_stand_changed
 		if not player.is_connected("stand_changed", cb_stand):
 			player.connect("stand_changed", cb_stand)
+	if player.has_signal("awakening_changed"):
+		var cb_awk: Callable = _on_p1_awakening_changed if slot == 1 else _on_p2_awakening_changed
+		if not player.is_connected("awakening_changed", cb_awk):
+			player.connect("awakening_changed", cb_awk)
+		var bar: ProgressBar = _p1_awaken_bar if slot == 1 else _p2_awaken_bar
+		var awk_node: Variant = player.get("awakening")
+		if bar != null and awk_node is AwakeningComponent:
+			var comp: AwakeningComponent = awk_node as AwakeningComponent
+			bar.visible = comp.is_supported()
+			_update_awakening_bar(bar, comp.gauge, comp.gauge_max)
 	if player.has_signal("awakening_flash_requested"):
 		if not player.is_connected("awakening_flash_requested", play_awakening_dim):
 			player.connect("awakening_flash_requested", play_awakening_dim)
@@ -237,6 +322,22 @@ func _on_p1_guard_changed(current: float, maximum: float) -> void:
 
 func _on_p2_guard_changed(current: float, maximum: float) -> void:
 	_update_guard_bar(p2_guard_bar, current, maximum)
+
+
+func _on_p1_awakening_changed(current: float, maximum: float) -> void:
+	_update_awakening_bar(_p1_awaken_bar, current, maximum)
+
+
+func _on_p2_awakening_changed(current: float, maximum: float) -> void:
+	_update_awakening_bar(_p2_awaken_bar, current, maximum)
+
+
+func _update_awakening_bar(bar: ProgressBar, current: float, maximum: float) -> void:
+	if bar == null:
+		return
+	var safe_max: float = maxf(1.0, maximum)
+	bar.max_value = safe_max
+	bar.value = clampf(current, 0.0, safe_max)
 
 
 func play_awakening_dim(dim_alpha: float = 0.48, duration: float = 0.42) -> void:
