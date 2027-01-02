@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=47 format=3]
+[gd_resource type="SpriteFrames" load_steps=72 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/jay/frames/idle/idle_0.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/characters/jay/frames/idle/idle_1.png" id="i1"]
@@ -47,6 +47,31 @@
 [ext_resource type="Texture2D" path="res://assets/characters/jay/frames/knockdown/knockdown_1.png" id="k1"]
 [ext_resource type="Texture2D" path="res://assets/characters/jay/frames/getup/getup_0.png" id="gu0"]
 [ext_resource type="Texture2D" path="res://assets/characters/jay/frames/getup/getup_1.png" id="gu1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_activate_0.png" id="sa0"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_activate_1.png" id="sa1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_activate_2.png" id="sa2"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_activate_3.png" id="sa3"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_activate_4.png" id="sa4"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_idle_0.png" id="si0"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_idle_1.png" id="si1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_idle_2.png" id="si2"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_idle_3.png" id="si3"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_pull_0.png" id="spu0"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_pull_1.png" id="spu1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_pull_2.png" id="spu2"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_pull_3.png" id="spu3"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_pull_4.png" id="spu4"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_crush_0.png" id="scr0"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_crush_1.png" id="scr1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_crush_2.png" id="scr2"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_crush_3.png" id="scr3"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_crush_4.png" id="scr4"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_0.png" id="sfi0"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_1.png" id="sfi1"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_2.png" id="sfi2"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_3.png" id="sfi3"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_4.png" id="sfi4"]
+[ext_resource type="Texture2D" path="res://assets/characters/jay/frames/stand/stand_finisher_5.png" id="sfi5"]
 
 [resource]
 animations = [{
@@ -405,4 +430,104 @@ animations = [{
 "loop": true,
 "name": &"walk",
 "speed": 9.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("sa0")
+}, {
+"duration": 0.75,
+"texture": ExtResource("sa1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sa2")
+}, {
+"duration": 0.9,
+"texture": ExtResource("sa3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sa4")
+}],
+"loop": false,
+"name": &"stand_activate",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("si0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("si1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("si2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("si3")
+}],
+"loop": true,
+"name": &"stand_idle",
+"speed": 7.5
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("spu0")
+}, {
+"duration": 0.85,
+"texture": ExtResource("spu1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("spu2")
+}, {
+"duration": 0.95,
+"texture": ExtResource("spu3")
+}, {
+"duration": 0.8,
+"texture": ExtResource("spu4")
+}],
+"loop": false,
+"name": &"stand_pull",
+"speed": 11.5
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("scr0")
+}, {
+"duration": 0.85,
+"texture": ExtResource("scr1")
+}, {
+"duration": 1.1,
+"texture": ExtResource("scr2")
+}, {
+"duration": 1.05,
+"texture": ExtResource("scr3")
+}, {
+"duration": 0.8,
+"texture": ExtResource("scr4")
+}],
+"loop": false,
+"name": &"stand_crush",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 0.75,
+"texture": ExtResource("sfi0")
+}, {
+"duration": 0.85,
+"texture": ExtResource("sfi1")
+}, {
+"duration": 0.9,
+"texture": ExtResource("sfi2")
+}, {
+"duration": 1.15,
+"texture": ExtResource("sfi3")
+}, {
+"duration": 1.15,
+"texture": ExtResource("sfi4")
+}, {
+"duration": 1.15,
+"texture": ExtResource("sfi5")
+}],
+"loop": false,
+"name": &"stand_finisher",
+"speed": 10.5
 }]

@@ -1,0 +1,42 @@
+[gd_resource type="SpriteFrames" load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_01.png" id="c1"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_02.png" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_03.png" id="c3"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_04.png" id="c4"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_05.png" id="c5"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_06.png" id="c6"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_07.png" id="c7"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_crush/crush_08.png" id="c8"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("c1")
+}, {
+"duration": 0.75,
+"texture": ExtResource("c2")
+}, {
+"duration": 0.75,
+"texture": ExtResource("c3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c4")
+}, {
+"duration": 1.1,
+"texture": ExtResource("c5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c6")
+}, {
+"duration": 0.9,
+"texture": ExtResource("c7")
+}, {
+"duration": 0.9,
+"texture": ExtResource("c8")
+}],
+"loop": false,
+"name": &"crush",
+"speed": 11.5
+}]

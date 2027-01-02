@@ -1,0 +1,66 @@
+[gd_resource type="SpriteFrames" load_steps=15 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_00.png" id="r00"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_01.png" id="r01"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_02.png" id="r02"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_03.png" id="r03"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_04.png" id="r04"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_05.png" id="r05"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_06.png" id="r06"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_07.png" id="r07"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_08.png" id="r08"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_09.png" id="r09"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_10.png" id="r10"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_11.png" id="r11"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_12.png" id="r12"]
+[ext_resource type="Texture2D" path="res://assets/effects/light_sword_rain/rain_13.png" id="r13"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("r00")
+}, {
+"duration": 0.75,
+"texture": ExtResource("r01")
+}, {
+"duration": 0.8,
+"texture": ExtResource("r02")
+}, {
+"duration": 0.8,
+"texture": ExtResource("r03")
+}, {
+"duration": 0.85,
+"texture": ExtResource("r04")
+}, {
+"duration": 0.95,
+"texture": ExtResource("r05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r06")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r09")
+}, {
+"duration": 1.0,
+"texture": ExtResource("r10")
+}, {
+"duration": 0.95,
+"texture": ExtResource("r11")
+}, {
+"duration": 0.85,
+"texture": ExtResource("r12")
+}, {
+"duration": 0.9,
+"texture": ExtResource("r13")
+}],
+"loop": false,
+"name": &"sword_rain",
+"speed": 11.5
+}]

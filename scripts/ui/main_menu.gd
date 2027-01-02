@@ -7,6 +7,7 @@ signal lan_join_requested(ip: String, port: int)
 signal stage_changed(stage_id: String)
 
 @export_file("*.tscn") var game_scene_path: String = "res://scenes/ui/character_select.tscn"
+@export_file("*.tscn") var awakening_lab_scene_path: String = "res://scenes/main/awakening_test_lab.tscn"
 @export_file("*.tscn") var controls_scene_path: String = "res://scenes/ui/controls_menu.tscn"
 @export var default_port: int = 7777
 
@@ -37,6 +38,9 @@ func _ready() -> void:
 	_refresh_stage_preview()
 
 	(%PlayLocalButton as Button).pressed.connect(_on_play_local_pressed)
+	var lab_btn: Button = get_node_or_null("%AwakeningLabButton") as Button
+	if lab_btn != null:
+		lab_btn.pressed.connect(_on_awakening_lab_pressed)
 	stage_button.pressed.connect(_on_stage_pressed)
 	(%LanButton as Button).pressed.connect(_on_lan_pressed)
 	(%ControlsButton as Button).pressed.connect(_on_controls_pressed)
@@ -123,6 +127,15 @@ func _on_play_local_pressed() -> void:
 			transition.fade_to_scene(game_scene_path)
 		else:
 			get_tree().change_scene_to_file(game_scene_path)
+
+
+func _on_awakening_lab_pressed() -> void:
+	_play_click()
+	if ResourceLoader.exists(awakening_lab_scene_path):
+		if transition != null:
+			transition.fade_to_scene(awakening_lab_scene_path)
+		else:
+			get_tree().change_scene_to_file(awakening_lab_scene_path)
 
 
 func _on_lan_pressed() -> void:

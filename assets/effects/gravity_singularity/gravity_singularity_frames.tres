@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_00.png" id="s00"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_01.png" id="s01"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_02.png" id="s02"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_03.png" id="s03"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_04.png" id="s04"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_05.png" id="s05"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_06.png" id="s06"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_07.png" id="s07"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_08.png" id="s08"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_09.png" id="s09"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_10.png" id="s10"]
+[ext_resource type="Texture2D" path="res://assets/effects/gravity_singularity/sing_11.png" id="s11"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("s00")
+}, {
+"duration": 0.75,
+"texture": ExtResource("s01")
+}, {
+"duration": 0.85,
+"texture": ExtResource("s02")
+}, {
+"duration": 0.9,
+"texture": ExtResource("s03")
+}, {
+"duration": 0.95,
+"texture": ExtResource("s04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("s05")
+}, {
+"duration": 1.15,
+"texture": ExtResource("s06")
+}, {
+"duration": 1.1,
+"texture": ExtResource("s07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("s08")
+}, {
+"duration": 0.95,
+"texture": ExtResource("s09")
+}, {
+"duration": 0.9,
+"texture": ExtResource("s10")
+}, {
+"duration": 0.9,
+"texture": ExtResource("s11")
+}],
+"loop": false,
+"name": &"singularity",
+"speed": 11.0
+}]

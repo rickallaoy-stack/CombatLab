@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/awakening_test_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/main/arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4_pause"]
+
+[sub_resource type="Environment" id="Environment_bloom"]
+background_mode = 3
+glow_enabled = true
+glow_levels/2 = 0.6
+glow_levels/3 = 1.0
+glow_levels/4 = 0.65
+glow_levels/5 = 0.35
+glow_intensity = 0.72
+glow_strength = 0.95
+glow_bloom = 0.22
+glow_blend_mode = 1
+glow_hdr_threshold = 1.12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lab_bar"]
+bg_color = Color(0.06, 0.05, 0.10, 0.82)
+border_width_top = 2
+border_color = Color(0.95, 0.76, 0.34, 0.85)
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[node name="AwakeningTestLab" type="Node2D"]
+script = ExtResource("1_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bloom")
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UILayer" instance=ExtResource("3_hud")]
+
+[node name="LabBanner" type="PanelContainer" parent="UILayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_lab_bar")
+
+[node name="HelpLabel" type="Label" parent="UILayer/LabBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "LABO ÉVEIL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseMenu" parent="UILayer" instance=ExtResource("4_pause")]

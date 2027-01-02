@@ -165,14 +165,18 @@ func _update_awakening_bar_glow(bar: ProgressBar, player: Node) -> void:
 	if awk == null or not (awk is AwakeningComponent):
 		return
 	var comp: AwakeningComponent = awk as AwakeningComponent
+	var sc: Color = Color(1.0, 0.86, 0.32, 1.0)
+	var cdata: Variant = player.get("character_data")
+	if cdata is CharacterData:
+		sc = (cdata as CharacterData).stand_color
 	if comp.is_active:
 		var glow: float = 1.0 + 0.25 * absf(sin(_pulse_time * 12.0))
-		bar.modulate = Color(glow, glow * 0.96, 0.72, 1.0)
+		bar.modulate = Color(clampf(sc.r * glow + 0.18, 0.0, 1.5), clampf(sc.g * glow + 0.15, 0.0, 1.5), clampf(sc.b * glow + 0.18, 0.0, 1.5), 1.0)
 	elif comp.is_ready_to_activate():
 		var pulse: float = 0.85 + 0.32 * absf(sin(_pulse_time * 7.5))
-		bar.modulate = Color(pulse * 1.15, pulse * 1.05, 0.65, 1.0)
+		bar.modulate = Color(clampf(sc.r * pulse + 0.2, 0.0, 1.5), clampf(sc.g * pulse + 0.15, 0.0, 1.5), clampf(sc.b * pulse + 0.2, 0.0, 1.5), 1.0)
 	else:
-		bar.modulate = Color(0.92, 0.84, 0.62, 0.92)
+		bar.modulate = Color(0.65 + sc.r * 0.35, 0.65 + sc.g * 0.35, 0.65 + sc.b * 0.35, 0.92)
 
 
 func bind_players(player_1: Node, player_2: Node) -> void:
@@ -220,6 +224,15 @@ func _connect_player_signals(player: Node, slot: int) -> void:
 		if bar != null and awk_node is AwakeningComponent:
 			var comp: AwakeningComponent = awk_node as AwakeningComponent
 			bar.visible = comp.is_supported()
+			var cdata: Variant = player.get("character_data")
+			if cdata is CharacterData:
+				var sc: Color = (cdata as CharacterData).stand_color
+				var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
+				var bg_sb: StyleBoxFlat = bar.get_theme_stylebox("background") as StyleBoxFlat
+				if fill_sb != null:
+					fill_sb.bg_color = sc
+				if bg_sb != null:
+					bg_sb.border_color = Color(sc.r, sc.g, sc.b, 0.85)
 			_update_awakening_bar(bar, comp.gauge, comp.gauge_max)
 	if player.has_signal("awakening_flash_requested"):
 		if not player.is_connected("awakening_flash_requested", play_awakening_dim):
@@ -352,11 +365,20 @@ func play_awakening_dim(dim_alpha: float = 0.48, duration: float = 0.42) -> void
 	_dim_tween.tween_property(_dim_overlay, "color:a", 0.0, maxf(0.12, duration * 0.55)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+func _get_stand_ui_color(player: Node) -> Color:
+	if player != null and is_instance_valid(player):
+		var cdata: Variant = player.get("character_data")
+		if cdata is CharacterData:
+			return (cdata as CharacterData).stand_color
+	return Color(1.0, 0.9, 0.42, 1.0)
+
+
 func _on_p1_stand_changed(active: bool, stand_name: String) -> void:
 	if active:
+		var col: Color = _get_stand_ui_color(_p1_player)
 		p1_name_label.text = "%s  ★ %s" % [_p1_base_name, stand_name]
-		p1_name_label.modulate = Color(1.0, 0.9, 0.42, 1.0)
-		show_banner(stand_name + "!", 0.95, Color(1.0, 0.9, 0.42, 1.0))
+		p1_name_label.modulate = col
+		show_banner(stand_name + "!", 0.95, col)
 	else:
 		p1_name_label.text = _p1_base_name
 		p1_name_label.modulate = Color.WHITE
@@ -364,9 +386,10 @@ func _on_p1_stand_changed(active: bool, stand_name: String) -> void:
 
 func _on_p2_stand_changed(active: bool, stand_name: String) -> void:
 	if active:
+		var col: Color = _get_stand_ui_color(_p2_player)
 		p2_name_label.text = "%s ★  %s" % [stand_name, _p2_base_name]
-		p2_name_label.modulate = Color(1.0, 0.9, 0.42, 1.0)
-		show_banner(stand_name + "!", 0.95, Color(1.0, 0.9, 0.42, 1.0))
+		p2_name_label.modulate = col
+		show_banner(stand_name + "!", 0.95, col)
 	else:
 		p2_name_label.text = _p2_base_name
 		p2_name_label.modulate = Color.WHITE

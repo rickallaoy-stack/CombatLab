@@ -46,6 +46,8 @@ func _physics_process(_delta: float) -> void:
 			var away: int = 1 if gap.x >= 0.0 else -1
 			player.take_damage(damage, {
 				"direction": away,
+				"attacker": caster,
+				"is_projectile": false,
 				"knockback": Vector2(PUSH, 0.0),
 				"causes_knockdown": true,
 			})

@@ -152,6 +152,16 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
 text = "COMBAT LOCAL (1v1)"
 
+[node name="AwakeningLabButton" type="Button" parent="CenterLayout/MainButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "LABO ÉVEIL (HIKARI vs JAY)"
+
 [node name="StageButton" type="Button" parent="CenterLayout/MainButtons"]
 unique_name_in_owner = true
 layout_mode = 2

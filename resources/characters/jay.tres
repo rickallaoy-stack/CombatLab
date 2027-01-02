@@ -52,3 +52,6 @@ grab_throw_force = Vector2(500, 310)
 grab_knockdown_duration = 0.9
 combo_attacks = Array[ExtResource("8_atk_script")]([ExtResource("4_atk1"), ExtResource("5_atk2"), ExtResource("6_atk3")])
 special_attacks = Array[ExtResource("8_atk_script")]([ExtResource("7_sp1")])
+has_stand = true
+stand_name = "SINGULARITÉ"
+stand_color = Color(0.95, 0.22, 0.62, 1)

@@ -195,13 +195,17 @@ func _refresh_moves_view() -> void:
 			_add_move_row("Éveil — HALO DE LUMIÈRE", "%s (maintenir 0,6 s)" % k_awk, "Jauge pleine (ou 50 % sous 35 % PV, 1×/round) • Stand + écho pendant 8 s")
 			_add_move_row("Épées Orbitales (Éveil, 20 MP)", "%s + %s + %s" % [k_chg, k_up, k_atk], "Invoque 4 épées en orbite autour d'Hikari (bouclier 7 dmg + stock téléguidé)")
 			_add_move_row("Épée Téléguidée (Éveil, 12/18 MP)", "%s + %s + %s" % [k_chg, lr_txt, k_atk], "Lance une épée lente qui traque l'adversaire • 15 dmg + forte pression garde")
-			_add_move_row("Coup Final — Épée Céleste (Éveil)", "%s + %s" % [k_awk, k_atk], "Consomme le temps restant du Stand • Épée de Lumière géante (26/18 dmg)")
+			_add_move_row("Coup Final — Pluie d'Épées (Éveil)", "%s + %s" % [k_awk, k_atk], "Consomme le temps restant • Cercle magique + pluie d'épées multi-hits (26 dmg)")
 		"issa":
 			_add_move_row("Posture Contre Physique (25 MP)", "%s + %s (Neutre)" % [k_chg, k_atk], "Si frappé au CàC : frappe au sol + Colonne de Feu accroupie (13 dmg + au sol)")
 			_add_move_row("Posture Contre-Blast ×2 (25 MP)", "%s + %s + %s" % [k_chg, lr_txt, k_atk], "Si touché par un blast : le renvoie avec dégâts ×2 et vitesse ×2")
 			_add_move_row("Spécial Bas / Haut", "%s + %s/%s + %s" % [k_chg, k_down, k_up, k_atk], "Emplacements libres (prioritaires sur le Grab)")
 		"jay":
-			_add_move_row("Orbe de Répulsion (25 MP)", "%s + %s" % [k_chg, k_atk], "Sphère magenta autour de Jay • 14 dmg + fort recul + au sol")
+			_add_move_row("Orbe de Répulsion (25 MP)", "%s + %s" % [k_chg, k_atk], "Sphère magenta autour de Jay • 14 dmg + fort recul + au sol (actif aussi en Éveil)")
+			_add_move_row("Éveil — SINGULARITÉ", "%s (maintenir 0,6 s)" % k_awk, "Jauge pleine (ou 50 % sous 35 % PV, 1×/round) • Stand cramoisi + écho pendant 8 s")
+			_add_move_row("Attraction Gravitationnelle (Éveil, 16 MP)", "%s + %s + %s" % [k_chg, lr_txt, k_atk], "Vortex qui aspire l'adversaire devant Jay • 10 dmg + ouvre un combo/Grab")
+			_add_move_row("Écrasement Gravitationnel (Éveil, 22 MP)", "%s + %s + %s" % [k_chg, k_up, k_atk], "Pilier de gravité qui plaque au sol (même en l'air) • 16 dmg + au sol")
+			_add_move_row("Coup Final — SINGULARITÉ (Éveil)", "%s + %s" % [k_awk, k_atk], "Consomme le temps restant • Trou noir aspirant + méga-onde (26 dmg)")
 
 
 func _add_section_header(title: String) -> void:

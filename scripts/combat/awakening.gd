@@ -13,13 +13,18 @@ signal awakening_changed(current: float, maximum: float)
 signal awakening_state_changed(active: bool, stand_name: String, dim_alpha: float, dim_duration: float)
 
 const HALO_VFX_SCRIPT: GDScript = preload("res://scripts/combat/light_halo_vfx.gd")
+const GRAVITY_AURA_VFX_SCRIPT: GDScript = preload("res://scripts/combat/gravity_aura_vfx.gd")
 const ORBIT_SWORDS_SCRIPT: GDScript = preload("res://scripts/combat/orbiting_light_swords.gd")
 const HOMING_SWORD_SCRIPT: GDScript = preload("res://scripts/combat/homing_light_sword.gd")
-const LIGHT_SWORD_STRIKE_SCRIPT: GDScript = preload("res://scripts/combat/light_sword_strike.gd")
+const LIGHT_SWORD_STRIKE_SCRIPT: GDScript = preload("res://scripts/combat/light_sword_rain.gd")
+const GRAVITY_PULL_SCRIPT: GDScript = preload("res://scripts/combat/gravity_pull_vortex.gd")
+const GRAVITY_CRUSH_SCRIPT: GDScript = preload("res://scripts/combat/gravity_crush_zone.gd")
+const GRAVITY_SINGULARITY_SCRIPT: GDScript = preload("res://scripts/combat/gravity_singularity_finisher.gd")
 const NOVA_FRAMES_PATH: String = "res://assets/effects/light_nova/nova_frames.tres"
+const ORB_FRAMES_PATH: String = "res://assets/effects/orb/orb_frames.tres"
 
 @export_group("Activation & Durée")
-@export var allowed_character_id: String = "hikari"
+@export var allowed_character_id: String = ""
 @export var hold_duration: float = 0.6
 @export var stand_duration: float = 8.0
 @export var activation_hitstop: float = 0.12
@@ -70,6 +75,15 @@ const NOVA_FRAMES_PATH: String = "res://assets/effects/light_nova/nova_frames.tr
 @export var homing_sword_guard_damage: float = 42.0
 @export var homing_sword_lifetime: float = 4.2
 
+@export_group("Gravité — Singularité (Jay)")
+@export var jay_pull_mp_cost: int = 16
+@export var jay_pull_speed: float = 640.0
+@export var jay_pull_damage: int = 10
+@export var jay_pull_guard_damage: float = 28.0
+@export var jay_crush_mp_cost: int = 22
+@export var jay_crush_damage: int = 16
+@export var jay_crush_guard_damage: float = 44.0
+
 @export_group("Coup Final (Étape 4)")
 @export var finisher_enabled: bool = true
 @export var finisher_damage: int = 26
@@ -88,6 +102,7 @@ var low_hp_discount_used: bool = false
 var _hold_timer: float = 0.0
 var _stand_ghost: AnimatedSprite2D
 var _halo_vfx: Node2D
+var _halo_char_id: String = ""
 var _orbit_swords: Node2D
 
 var _pending_echoes: Array[Dictionary] = []
@@ -108,7 +123,16 @@ func setup(owner_player: PlayerController) -> void:
 func is_supported() -> bool:
 	if player == null or player.character_data == null:
 		return false
-	return player.character_data.id == allowed_character_id
+	if not allowed_character_id.is_empty():
+		return player.character_data.id == allowed_character_id
+	return player.character_data.has_stand
+
+
+func _get_effective_stand_tint() -> Color:
+	if player != null and player.character_data != null and player.character_data.id != "hikari":
+		var sc: Color = player.character_data.stand_color
+		return Color(sc.r * 1.45, sc.g * 1.35, sc.b * 1.45, stand_tint.a)
+	return stand_tint
 
 
 func get_required_gauge() -> float:
@@ -247,7 +271,13 @@ func _update_activation_hold(delta: float) -> void:
 		_hold_timer += delta
 		var ratio: float = clampf(_hold_timer / maxf(0.05, hold_duration), 0.0, 1.0)
 		if player._hit_flash_timer <= 0.0:
-			player.animated_sprite.modulate = Color(1.0 + 0.65 * ratio, 1.0 + 0.48 * ratio, 1.0 - 0.12 * ratio, 1.0)
+			var sc: Color = player.character_data.stand_color if player.character_data != null else Color(1.0, 0.86, 0.32, 1.0)
+			player.animated_sprite.modulate = Color(
+				lerpf(1.0, 0.85 + sc.r * 0.85, ratio),
+				lerpf(1.0, 0.85 + sc.g * 0.75, ratio),
+				lerpf(1.0, 0.85 + sc.b * 0.85, ratio),
+				1.0
+			)
 		if _hold_timer >= hold_duration:
 			_activate()
 	elif is_channeling:
@@ -296,7 +326,8 @@ func _activate() -> void:
 	player.animated_sprite.modulate = Color.WHITE
 	player._invuln_timer = maxf(player._invuln_timer, 0.35)
 	player._hit_flash_timer = 0.14
-	player._hit_flash_color = Color(2.1, 1.82, 1.1, 1.0)
+	var flash_col: Color = player.character_data.stand_color if player.character_data != null else Color(1.0, 0.86, 0.32, 1.0)
+	player._hit_flash_color = Color(1.1 + flash_col.r, 1.0 + flash_col.g * 0.85, 0.8 + flash_col.b, 1.0)
 	player._play_sfx(PlayerController.SFX_SPECIAL)
 	player._trigger_impact_juice(activation_hitstop, activation_shake)
 
@@ -315,6 +346,33 @@ func _activate() -> void:
 	var col: Color = player.character_data.stand_color if player.character_data != null else Color(1.0, 0.86, 0.32, 1.0)
 	player._spawn_floating_text("%s!" % stand_label, col, 1.4)
 	awakening_state_changed.emit(true, stand_label, screen_dim_alpha, screen_dim_duration)
+
+
+# Activation immédiate sans onde de recul ni hitstop (utilisée par la zone de test Labo Éveil)
+func force_activate_instant() -> void:
+	if not is_supported() or player == null:
+		return
+	is_channeling = false
+	_hold_timer = 0.0
+	is_active = true
+	time_remaining = stand_duration
+	_awaken_must_release = false
+	_pending_echoes.clear()
+	_reset_break_tracker()
+	gauge = gauge_max
+	player.state = PlayerController.State.NORMAL
+	player.animated_sprite.modulate = Color.WHITE
+	_ensure_stand_visuals()
+	_sync_stand_visual(1.0, true)
+	if _stand_ghost != null:
+		_stand_ghost.visible = true
+	if _halo_vfx != null:
+		_halo_vfx.visible = show_halo_vfx
+		if show_halo_vfx and _halo_vfx.has_method("play_activation_burst"):
+			_halo_vfx.call("play_activation_burst")
+	var stand_label: String = player.character_data.stand_name if (player.character_data != null and not player.character_data.stand_name.is_empty()) else "ÉVEIL"
+	awakening_changed.emit(gauge_max, gauge_max)
+	awakening_state_changed.emit(true, stand_label, 0.0, 0.0)
 
 
 func _update_active_stand(delta: float) -> void:
@@ -419,6 +477,11 @@ func _trigger_stand_break(hit_dir: int) -> void:
 func try_finisher() -> bool:
 	if not is_active or not finisher_enabled or _awaken_must_release or player == null or player.get_parent() == null:
 		return false
+	if player.character_data == null:
+		return false
+	var cid: String = player.character_data.id
+	if cid != "hikari" and cid != "jay":
+		return false
 
 	player._sync_facing_from_input()
 	player._set_charge_aura(false)
@@ -432,21 +495,131 @@ func try_finisher() -> bool:
 	player.is_running = false
 	player._invuln_timer = maxf(player._invuln_timer, 0.38)
 	player._hit_flash_timer = 0.14
-	player._hit_flash_color = Color(2.2, 1.88, 1.05, 1.0)
 	player._play_anim_fallback(&"stand_finisher", &"stand_sword_cast")
 	player.attack_started.emit("stand_finisher")
 	player._play_sfx(PlayerController.SFX_SPECIAL)
 	player._trigger_impact_juice(finisher_hitstop, finisher_shake)
-	player._spawn_floating_text("ÉPÉE CÉLESTE !", Color(1.0, 0.92, 0.38, 1.0), 1.45)
-	player.awakening_flash_requested.emit(0.54, 0.52)
+	player.awakening_flash_requested.emit(0.54, 0.65)
 
+	var strike_pos: Vector2 = player.position + Vector2(float(player.facing) * finisher_offset_x, 2.0)
+	var lock_target: PlayerController = _find_finisher_target()
+	if lock_target != null:
+		strike_pos = Vector2(
+			clampf(lock_target.global_position.x, player.global_position.x - 240.0, player.global_position.x + 240.0),
+			clampf(lock_target.global_position.y, 330.0, 675.0)
+		)
+
+	if cid == "jay":
+		player._hit_flash_color = Color(2.1, 0.72, 1.75, 1.0)
+		player._spawn_floating_text("SINGULARITÉ !", Color(1.0, 0.32, 0.72, 1.0), 1.48)
+		var sing: Node2D = GRAVITY_SINGULARITY_SCRIPT.new() as Node2D
+		sing.set("caster", player)
+		sing.set("total_damage", finisher_damage)
+		sing.set("side_damage", finisher_side_damage)
+		sing.position = strike_pos
+		player.get_parent().add_child(sing)
+		return true
+
+	player._hit_flash_color = Color(2.2, 1.88, 1.05, 1.0)
+	player._spawn_floating_text("PLUIE D'ÉPÉES !", Color(1.0, 0.92, 0.38, 1.0), 1.45)
 	var strike: Node2D = LIGHT_SWORD_STRIKE_SCRIPT.new() as Node2D
 	strike.set("caster", player)
-	strike.set("center_damage", finisher_damage)
+	strike.set("total_damage", finisher_damage)
 	strike.set("side_damage", finisher_side_damage)
-	strike.position = player.position + Vector2(float(player.facing) * finisher_offset_x, 2.0)
+	strike.position = strike_pos
 	player.get_parent().add_child(strike)
 	return true
+
+
+func cast_jay_gravity_pull() -> bool:
+	if not is_active or player == null or player.get_parent() == null or player.character_data == null or player.character_data.id != "jay":
+		return false
+	if player.mp < jay_pull_mp_cost:
+		return false
+
+	player._sync_facing_from_input()
+	player._set_charge_aura(false)
+	player.state = PlayerController.State.ATTACK
+	player.combo_step = 0
+	player.combo_queued = false
+	player.velocity = Vector2.ZERO
+	player.is_running = false
+	player.mp -= jay_pull_mp_cost
+	player.mana_changed.emit(player.mp, player.max_mp)
+
+	var vortex: Node2D = GRAVITY_PULL_SCRIPT.new() as Node2D
+	vortex.set("caster", player)
+	vortex.set("facing", player.facing)
+	vortex.set("pull_speed", jay_pull_speed)
+	vortex.set("damage", jay_pull_damage)
+	vortex.set("guard_damage", jay_pull_guard_damage)
+	vortex.position = player.position + Vector2(float(player.facing) * 125.0, 0.0)
+	player.get_parent().add_child(vortex)
+
+	player._play_anim_fallback(&"stand_pull", &"special")
+	player.attack_started.emit("stand_pull")
+	player._play_sfx(PlayerController.SFX_SPECIAL)
+	player._spawn_floating_text("ATTRACTION !", Color(1.0, 0.34, 0.76, 1.0), 1.15)
+	return true
+
+
+func cast_jay_gravity_crush() -> bool:
+	if not is_active or player == null or player.get_parent() == null or player.character_data == null or player.character_data.id != "jay":
+		return false
+	if player.mp < jay_crush_mp_cost:
+		return false
+
+	player._sync_facing_from_input()
+	player._set_charge_aura(false)
+	player.state = PlayerController.State.ATTACK
+	player.combo_step = 0
+	player.combo_queued = false
+	player.velocity = Vector2.ZERO
+	player.is_running = false
+	player.mp -= jay_crush_mp_cost
+	player.mana_changed.emit(player.mp, player.max_mp)
+
+	var crush_pos: Vector2 = player.position + Vector2(float(player.facing) * 135.0, 2.0)
+	var lock_target: PlayerController = _find_finisher_target()
+	if lock_target != null:
+		crush_pos = Vector2(
+			clampf(lock_target.global_position.x, player.global_position.x - 240.0, player.global_position.x + 240.0),
+			clampf(lock_target.global_position.y, 330.0, 675.0)
+		)
+
+	var zone: Node2D = GRAVITY_CRUSH_SCRIPT.new() as Node2D
+	zone.set("caster", player)
+	zone.set("damage", jay_crush_damage)
+	zone.set("guard_damage", jay_crush_guard_damage)
+	zone.position = crush_pos
+	player.get_parent().add_child(zone)
+
+	player._play_anim_fallback(&"stand_crush", &"special")
+	player.attack_started.emit("stand_crush")
+	player._play_sfx(PlayerController.SFX_SPECIAL)
+	player._spawn_floating_text("ÉCRASEMENT !", Color(0.88, 0.28, 1.0, 1.0), 1.2)
+	return true
+
+
+func _find_finisher_target() -> PlayerController:
+	if player == null:
+		return null
+	var best: PlayerController
+	var best_dist: float = 280.0
+	for node: Node in player.get_tree().get_nodes_in_group("players"):
+		if not (node is PlayerController):
+			continue
+		var cand: PlayerController = node as PlayerController
+		if cand == player or cand.hp <= 0 or cand.state == PlayerController.State.KO:
+			continue
+		var dx: float = (cand.global_position.x - player.global_position.x) * float(player.facing)
+		if dx < -20.0 or dx > 280.0:
+			continue
+		var d: float = player.global_position.distance_to(cand.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = cand
+	return best
 
 
 func get_orbit_sword_count() -> int:
@@ -583,11 +756,17 @@ func _ensure_stand_visuals() -> void:
 		player.visual_root.move_child(_stand_ghost, 0)
 	_stand_ghost.sprite_frames = player.animated_sprite.sprite_frames
 	_stand_ghost.scale = stand_scale
-	_stand_ghost.modulate = stand_tint
+	_stand_ghost.modulate = _get_effective_stand_tint()
 
+	var cid: String = player.character_data.id if player.character_data != null else ""
+	if _halo_vfx != null and is_instance_valid(_halo_vfx) and _halo_char_id != cid:
+		_halo_vfx.queue_free()
+		_halo_vfx = null
 	if show_halo_vfx and (_halo_vfx == null or not is_instance_valid(_halo_vfx)):
-		var halo_inst: Node2D = HALO_VFX_SCRIPT.new() as Node2D
+		var aura_script: GDScript = GRAVITY_AURA_VFX_SCRIPT if cid == "jay" else HALO_VFX_SCRIPT
+		var halo_inst: Node2D = aura_script.new() as Node2D
 		_halo_vfx = halo_inst
+		_halo_char_id = cid
 		_halo_vfx.z_index = -2
 		player.effects.add_child(_halo_vfx)
 	if _halo_vfx != null and player.character_data != null and _halo_vfx.has_method("set_stand_color"):
@@ -610,14 +789,15 @@ func _sync_stand_visual(delta: float, snap: bool) -> void:
 	_stand_ghost.scale = stand_scale * (1.06 if _stand_lunge_timer > 0.0 else 1.0)
 	_stand_ghost.flip_h = player.animated_sprite.flip_h
 
-	# Léger scintillement doré (HDR bloom) et avertissement sur la dernière seconde
+	# Léger scintillement HDR bloom aux couleurs du Stand et avertissement sur la dernière seconde
+	var base_tint: Color = _get_effective_stand_tint()
 	var blink: float = 1.0
 	if time_remaining <= 1.2:
 		blink = 0.45 + 0.55 * absf(sin(time_remaining * 18.0))
 	if _stand_lunge_timer > 0.0:
-		_stand_ghost.modulate = Color(stand_tint.r * 1.35, stand_tint.g * 1.35, stand_tint.b * 1.2, minf(0.92, stand_tint.a * 1.3))
+		_stand_ghost.modulate = Color(base_tint.r * 1.35, base_tint.g * 1.35, base_tint.b * 1.25, minf(0.92, base_tint.a * 1.3))
 	else:
-		_stand_ghost.modulate = Color(stand_tint.r, stand_tint.g, stand_tint.b, stand_tint.a * blink)
+		_stand_ghost.modulate = Color(base_tint.r, base_tint.g, base_tint.b, base_tint.a * blink)
 
 	if _stand_lunge_timer <= 0.0:
 		var anim: StringName = player.animated_sprite.animation
@@ -630,7 +810,10 @@ func _sync_stand_visual(delta: float, snap: bool) -> void:
 func _emit_push_wave() -> void:
 	if player == null or player.get_parent() == null:
 		return
-	var frames_res: Resource = load(NOVA_FRAMES_PATH)
+	var is_jay: bool = player.character_data != null and player.character_data.id == "jay"
+	var wave_path: String = ORB_FRAMES_PATH if is_jay else NOVA_FRAMES_PATH
+	var wave_anim: StringName = &"orb" if is_jay else &"nova"
+	var frames_res: Resource = load(wave_path)
 	if frames_res is SpriteFrames:
 		var wave_vfx: AnimatedSprite2D = AnimatedSprite2D.new()
 		var add_mat: CanvasItemMaterial = CanvasItemMaterial.new()
@@ -638,11 +821,11 @@ func _emit_push_wave() -> void:
 		wave_vfx.material = add_mat
 		wave_vfx.sprite_frames = frames_res as SpriteFrames
 		wave_vfx.position = player.position + Vector2(0.0, -44.0)
-		wave_vfx.scale = Vector2(1.35, 1.35)
-		wave_vfx.modulate = Color(1.45, 1.25, 0.72, 1.0)
+		wave_vfx.scale = Vector2(1.4, 1.4)
+		wave_vfx.modulate = Color(1.5, 0.5, 1.1, 1.0) if is_jay else Color(1.45, 1.25, 0.72, 1.0)
 		wave_vfx.animation_finished.connect(wave_vfx.queue_free)
 		player.get_parent().add_child(wave_vfx)
-		wave_vfx.play(&"nova")
+		wave_vfx.play(wave_anim)
 
 	for node: Node in player.get_tree().get_nodes_in_group("players"):
 		if not (node is PlayerController):

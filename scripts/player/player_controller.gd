@@ -838,6 +838,32 @@ func _execute_special_combo(sp_atk: AttackData, sp_cost: int, sp_anim: StringNam
 		_shoot(sp_atk)
 		return
 
+	# Jay : en mode Éveil (Singularité), Avant = Attraction Gravitationnelle, Haut = Écrasement Gravitationnel, Neutre = Orbe de Répulsion
+	if character_data != null and character_data.id == "jay":
+		if is_up:
+			if stand_active and awakening != null:
+				awakening.cast_jay_gravity_crush()
+			return
+		if is_horizontal and stand_active and awakening != null:
+			awakening.cast_jay_gravity_pull()
+			return
+		if is_down:
+			return
+		if mp < sp_cost:
+			return
+		_sync_facing_from_input()
+		_set_charge_aura(false)
+		state = State.ATTACK
+		combo_queued = false
+		combo_step = 0
+		mp -= sp_cost
+		mana_changed.emit(mp, max_mp)
+		_play_anim(sp_anim)
+		attack_started.emit(String(sp_anim))
+		_play_sfx(sp_sfx)
+		_shoot(sp_atk)
+		return
+
 	# Autres personnages : Spécial Bas et Spécial Haut restent libres (ne déclenchent pas Grab)
 	if is_down or is_up:
 		return
